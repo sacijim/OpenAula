@@ -1,0 +1,76 @@
+# =============================================================
+# OpenAula - orquestación con Docker Compose
+# Tres contenedores: base de datos (MySQL), backend (Spring Boot) y frontend (React en Tomcat).
+# Uso:  docker compose up -d --build
+# Los valores secretos se leen del archivo .env (ver .env.example).
+# =============================================================
+services:
+
+  db:
+    image: mysql:8.4
+    container_name: openaula-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_CLAVE}
+      MYSQL_DATABASE: openaula
+      MYSQL_USER: ${DB_USUARIO}
+      MYSQL_PASSWORD: ${DB_CLAVE}
+      TZ: America/Lima
+    volumes:
+      # Persistencia: los datos sobreviven aunque el contenedor se elimine.
+      - datos_mysql:/var/lib/mysql
+      # Solo la primera vez: crea las tablas y carga roles, permisos y categorías.
+      - ./database/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/02_datos_iniciales.sql:/docker-entrypoint-initdb.d/02_datos_iniciales.sql:ro
+    # Sin "ports": MySQL no queda expuesto a Internet, solo el backend lo alcanza por la red interna.
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_CLAVE}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: openaula-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://db:3306/openaula?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima
+      DB_USUARIO: ${DB_USUARIO}
+      DB_CLAVE: ${DB_CLAVE}
+      FRONTEND_URL: https://${DOMINIO}
+      JWT_SECRETO: ${JWT_SECRETO}
+      ADMIN_EMAILS: ${ADMIN_EMAILS}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET}
+      SSL_CERTIFICADO: file:/certs/fullchain.pem
+      SSL_CLAVE_PRIVADA: file:/certs/privkey.pem
+    volumes:
+      - materiales:/app/materiales
+      - ./certs:/certs:ro
+    ports:
+      - "8443:8443"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: https://${DOMINIO_API}:8443
+    container_name: openaula-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    volumes:
+      - ./certs:/certs:ro
+    ports:
+      - "80:8080"
+      - "443:8443"
+
+volumes:
+  datos_mysql:
+  materiales:

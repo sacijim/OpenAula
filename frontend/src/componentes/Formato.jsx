@@ -1,0 +1,140 @@
+import { Fragment, useRef, useState } from 'react';
+import { urlSegura } from '../utilidades';
+
+/*
+ * Texto con formato para las lecciones, sin HTML.
+ * El instructor escribe marcas sencillas (como en un chat) y aquí se convierten en
+ * elementos de React. Nunca se interpreta HTML: si alguien escribe <script>, se ve
+ * como texto. Es como un molde de galletas: solo salen las formas que el molde permite.
+ *
+ *   # Título          ## Subtítulo        > Nota destacada
+ *   - viñeta          1. paso numerado
+ *   **negrita**       *cursiva*           `código`        [texto](https://enlace)
+ */
+
+const EN_LINEA = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;
+
+/** Convierte las marcas de una línea (negrita, cursiva, código, enlaces) en elementos. */
+function enLinea(texto, clave) {
+  return texto.split(EN_LINEA).map((parte, i) => {
+    const k = `${clave}-${i}`;
+    if (parte.startsWith('**') && parte.endsWith('**') && parte.length > 4) return <strong key={k}>{parte.slice(2, -2)}</strong>;
+    if (parte.startsWith('`') && parte.endsWith('`') && parte.length > 2) return <code key={k}>{parte.slice(1, -1)}</code>;
+    if (parte.startsWith('*') && parte.endsWith('*') && parte.length > 2) return <em key={k}>{parte.slice(1, -1)}</em>;
+    const enlace = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(parte);
+    if (enlace) {
+      const url = urlSegura(enlace[2]);
+      return url
+        ? <a key={k} href={url} target="_blank" rel="noopener noreferrer">{enlace[1]}</a>
+        : <Fragment key={k}>{enlace[1]}</Fragment>;
+    }
+    return <Fragment key={k}>{parte}</Fragment>;
+  });
+}
+
+/** Agrupa las líneas en bloques: títulos, listas, citas y párrafos. */
+function bloques(texto) {
+  const resultado = [];
+  let actual = null;
+  const cerrar = () => { if (actual) resultado.push(actual); actual = null; };
+  for (const linea of texto.replace(/\r/g, '').split('\n')) {
+    const t = linea.trimEnd();
+    let m;
+    if (!t.trim()) { cerrar(); continue; }
+    if ((m = /^(#{1,2})\s+(.*)$/.exec(t))) { cerrar(); resultado.push({ tipo: m[1].length === 1 ? 'h3' : 'h4', lineas: [m[2]] }); continue; }
+    if ((m = /^\s*[-*]\s+(.*)$/.exec(t))) { if (actual?.tipo !== 'ul') { cerrar(); actual = { tipo: 'ul', lineas: [] }; } actual.lineas.push(m[1]); continue; }
+    if ((m = /^\s*\d+[.)]\s+(.*)$/.exec(t))) { if (actual?.tipo !== 'ol') { cerrar(); actual = { tipo: 'ol', lineas: [] }; } actual.lineas.push(m[1]); continue; }
+    if ((m = /^>\s?(.*)$/.exec(t))) { if (actual?.tipo !== 'cita') { cerrar(); actual = { tipo: 'cita', lineas: [] }; } actual.lineas.push(m[1]); continue; }
+    if (actual?.tipo !== 'p') { cerrar(); actual = { tipo: 'p', lineas: [] }; }
+    actual.lineas.push(t);
+  }
+  cerrar();
+  return resultado;
+}
+
+/** Muestra un texto con formato. */
+export function TextoConFormato({ texto, className = '' }) {
+  if (!texto) return null;
+  return (
+    <div className={`texto-formato ${className}`}>
+      {bloques(texto).map((b, i) => {
+        const conSaltos = (lineas) => lineas.map((l, j) => (
+          <Fragment key={j}>{j > 0 && <br />}{enLinea(l, `${i}-${j}`)}</Fragment>
+        ));
+        switch (b.tipo) {
+          case 'h3': return <h3 key={i}>{enLinea(b.lineas[0], i)}</h3>;
+          case 'h4': return <h4 key={i}>{enLinea(b.lineas[0], i)}</h4>;
+          case 'ul': return <ul key={i}>{b.lineas.map((l, j) => <li key={j}>{enLinea(l, `${i}-${j}`)}</li>)}</ul>;
+          case 'ol': return <ol key={i}>{b.lineas.map((l, j) => <li key={j}>{enLinea(l, `${i}-${j}`)}</li>)}</ol>;
+          case 'cita': return <blockquote key={i}>{conSaltos(b.lineas)}</blockquote>;
+          default: return <p key={i}>{conSaltos(b.lineas)}</p>;
+        }
+      })}
+    </div>
+  );
+}
+
+const HERRAMIENTAS = [
+  { texto: 'B', titulo: 'Negrita', envolver: ['**', '**'], estilo: { fontWeight: 800 } },
+  { texto: 'I', titulo: 'Cursiva', envolver: ['*', '*'], estilo: { fontStyle: 'italic' } },
+  { texto: 'H', titulo: 'Subtítulo', prefijo: '## ' },
+  { texto: '•', titulo: 'Lista con viñetas', prefijo: '- ' },
+  { texto: '1.', titulo: 'Lista numerada', prefijo: '1. ' },
+  { texto: '❝', titulo: 'Nota destacada', prefijo: '> ' },
+  { texto: '</>', titulo: 'Código', envolver: ['`', '`'] },
+  { texto: '🔗', titulo: 'Enlace', envolver: ['[', '](https://)'] },
+];
+
+/** Área de texto con barra de formato, vista previa y opción de ampliar. */
+export function EditorFormato({ valor, onCambio, maxLength = 20000, filas = 8, id }) {
+  const area = useRef(null);
+  const [vista, setVista] = useState(false);
+  const [amplio, setAmplio] = useState(false);
+
+  const aplicar = (h) => {
+    const el = area.current;
+    const ini = el.selectionStart;
+    const fin = el.selectionEnd;
+    let nuevo;
+    let cursor;
+    if (h.envolver) {
+      const [a, z] = h.envolver;
+      const elegido = valor.slice(ini, fin) || (h.titulo === 'Enlace' ? 'texto del enlace' : 'texto');
+      nuevo = valor.slice(0, ini) + a + elegido + z + valor.slice(fin);
+      cursor = [ini + a.length, ini + a.length + elegido.length];
+    } else {
+      // Prefijo al inicio de cada línea seleccionada.
+      const inicioLinea = valor.lastIndexOf('\n', ini - 1) + 1;
+      const bloque = valor.slice(inicioLinea, fin);
+      const conPrefijo = bloque.split('\n').map((l, i) => (h.prefijo === '1. ' ? `${i + 1}. ` : h.prefijo) + l).join('\n');
+      nuevo = valor.slice(0, inicioLinea) + conPrefijo + valor.slice(fin);
+      cursor = [inicioLinea + conPrefijo.length, inicioLinea + conPrefijo.length];
+    }
+    if (nuevo.length > maxLength) return;
+    onCambio(nuevo);
+    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(...cursor); });
+  };
+
+  return (
+    <div className={`editor-formato ${amplio ? 'amplio' : ''}`}>
+      <div className="editor-barra" role="toolbar" aria-label="Formato del texto">
+        {HERRAMIENTAS.map((h) => (
+          <button key={h.titulo} type="button" className="editor-boton" title={h.titulo} aria-label={h.titulo}
+                  style={h.estilo} onClick={() => aplicar(h)} disabled={vista}>{h.texto}</button>
+        ))}
+        <span className="editor-separador" />
+        <button type="button" className={`editor-boton texto ${vista ? 'activo' : ''}`} onClick={() => setVista(!vista)}>
+          {vista ? 'Editar' : 'Vista previa'}
+        </button>
+        <button type="button" className="editor-boton texto" onClick={() => setAmplio(!amplio)}>
+          {amplio ? 'Reducir' : 'Ampliar'}
+        </button>
+      </div>
+      {vista
+        ? <div className="editor-vista">{valor ? <TextoConFormato texto={valor} /> : <span className="tenue">Nada que mostrar todavía.</span>}</div>
+        : <textarea id={id} ref={area} rows={amplio ? 20 : filas} maxLength={maxLength} value={valor}
+                    onChange={(e) => onCambio(e.target.value)} />}
+      <span className="ayuda">**negrita**, *cursiva*, ## subtítulo, - viñeta, 1. lista, &gt; nota, [texto](https://…). No se admite HTML.</span>
+    </div>
+  );
+}

@@ -1,0 +1,16 @@
+# Secretos y certificados
+.env
+certs/
+
+# Compilados
+backend/target/
+backend/uploads/
+semana03-poo/target/
+frontend/node_modules/
+frontend/dist/
+
+# IDE
+.idea/
+nbproject/private/
+*.iml
+.vscode/

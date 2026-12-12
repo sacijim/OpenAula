@@ -1,0 +1,66 @@
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './contexto/AuthContext';
+import { AvisosProvider } from './contexto/AvisosContext';
+import Plantilla from './componentes/Plantilla';
+import RutaProtegida, { Inicio } from './componentes/RutaProtegida';
+import { Vacio } from './componentes/Comunes';
+import Login from './paginas/Login';
+import AuthCallback from './paginas/AuthCallback';
+import Resumen from './paginas/Resumen';
+import Usuarios from './paginas/Usuarios';
+import Roles from './paginas/Roles';
+import Cursos from './paginas/Cursos';
+import CursoEditor from './paginas/curso/CursoEditor';
+import EvaluacionEditor from './paginas/EvaluacionEditor';
+import Categorias from './paginas/Categorias';
+import Matriculas from './paginas/Matriculas';
+import Catalogo from './paginas/Catalogo';
+import CursoDetalle from './paginas/CursoDetalle';
+import MisCursos from './paginas/MisCursos';
+import Aula from './paginas/Aula';
+import RendirEvaluacion from './paginas/RendirEvaluacion';
+import ResultadoIntento from './paginas/ResultadoIntento';
+import Certificados from './paginas/Certificados';
+import MisCertificados from './paginas/MisCertificados';
+import Verificar from './paginas/Verificar';
+
+const GESTION_CURSOS = ['CURSOS_CREAR', 'CURSOS_PUBLICAR'];
+
+/** Mapa de rutas de la aplicación (React Router). */
+export default function App() {
+  return (
+    <AvisosProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
+            {/* Pública: cualquiera verifica un certificado sin iniciar sesión. */}
+            <Route path="/verificar" element={<Verificar />} />
+            <Route path="/verificar/:codigo" element={<Verificar />} />
+            <Route path="/" element={<Inicio />} />
+            <Route element={<RutaProtegida><Plantilla /></RutaProtegida>}>
+              <Route path="/resumen" element={<RutaProtegida permisos={[...GESTION_CURSOS, 'REPORTES_VER']}><Resumen /></RutaProtegida>} />
+              <Route path="/personas/roles" element={<RutaProtegida permisos={['CONFIGURACION_GESTIONAR']}><Roles /></RutaProtegida>} />
+              <Route path="/personas/:tipo" element={<RutaProtegida permisos={['USUARIOS_VER']}><Usuarios /></RutaProtegida>} />
+              <Route path="/cursos" element={<RutaProtegida permisos={GESTION_CURSOS}><Cursos /></RutaProtegida>} />
+              <Route path="/cursos/:id" element={<RutaProtegida permisos={GESTION_CURSOS}><CursoEditor /></RutaProtegida>} />
+              <Route path="/evaluaciones/:id" element={<RutaProtegida permisos={['EVALUACIONES_GESTIONAR']}><EvaluacionEditor /></RutaProtegida>} />
+              <Route path="/categorias" element={<RutaProtegida permisos={['CONFIGURACION_GESTIONAR']}><Categorias /></RutaProtegida>} />
+              <Route path="/matriculas" element={<RutaProtegida permisos={['MATRICULAS_GESTIONAR']}><Matriculas /></RutaProtegida>} />
+              <Route path="/certificados" element={<RutaProtegida permisos={['CERTIFICADOS_GESTIONAR']}><Certificados /></RutaProtegida>} />
+              <Route path="/catalogo" element={<Catalogo />} />
+              <Route path="/catalogo/:id" element={<CursoDetalle />} />
+              <Route path="/mis-cursos" element={<MisCursos />} />
+              <Route path="/mis-certificados" element={<MisCertificados />} />
+              <Route path="/aula/:id" element={<Aula />} />
+              <Route path="/evaluaciones/:id/rendir" element={<RendirEvaluacion />} />
+              <Route path="/intentos/:id" element={<ResultadoIntento />} />
+              <Route path="*" element={<Vacio texto="Esta página no existe. Revisa la dirección."><p><Link className="boton" to="/">Ir al inicio</Link></p></Vacio>} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </AvisosProvider>
+  );
+}

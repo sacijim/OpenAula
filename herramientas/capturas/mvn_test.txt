@@ -1,0 +1,20 @@
+> mvn test
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.openaula.ApiSeguridadTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.38 s -- in com.openaula.ApiSeguridadTest
+[INFO] Running com.openaula.FuncionesAvanzadasTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.155 s -- in com.openaula.FuncionesAvanzadasTest
+[INFO] Running com.openaula.RobustezTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.782 s -- in com.openaula.RobustezTest
+[INFO] Running com.openaula.seguridad.PerfilExternoTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.openaula.seguridad.PerfilExternoTest
+[INFO] Results:
+[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  37.197 s
+[INFO] Finished at: 2026-12-11T21:06:59-05:00
+[INFO] ------------------------------------------------------------------------

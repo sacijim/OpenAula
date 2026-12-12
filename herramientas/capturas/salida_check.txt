@@ -1,0 +1,2 @@
+ERROR 3819 (HY000) at line 1: Check constraint 'ck_cursos_estado' is violated.
+ERROR 1452 (23000) at line 1: Cannot add or update a child row: a foreign key constraint fails (`openaula`.`secciones`, CONSTRAINT `fk_secciones_curso` FOREIGN KEY (`curso_id`) REFERENCES `cursos` (`id`) ON DELETE CASCADE)

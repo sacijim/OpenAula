@@ -1,0 +1,14 @@
+$ curl -X POST http://localhost:8080/api/cursos -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d @curso_invalido.json
+# curso_invalido.json:
+{"titulo":"","nivel":"PRINCIPIANTE","categoriaId":1,"imagenUrl":"javascript:alert(1)"}
+HTTP 400
+{
+  "fecha": "2026-12-11T21:13:34.2022163",
+  "estado": 400,
+  "mensaje": "Hay datos inválidos",
+  "errores": {
+    "imagenUrl": "Debe ser una dirección http:// o https:// válida",
+    "titulo": "El título es obligatorio"
+  }
+}
+

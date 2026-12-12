@@ -1,0 +1,12 @@
+$ curl -X DELETE http://localhost:8080/api/cursos/100 -H "Authorization: Bearer $TOKEN"
+HTTP 204
+
+$ curl http://localhost:8080/api/cursos/100 -H "Authorization: Bearer $TOKEN"
+HTTP 404
+{
+  "fecha": "2026-12-11T21:13:33.5433834",
+  "estado": 404,
+  "mensaje": "Curso (id 100) no existe",
+  "errores": null
+}
+
