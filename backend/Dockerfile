@@ -22,5 +22,5 @@ USER openaula
 ENV TZ=America/Lima \
     UPLOADS_DIR=/app/materiales \
     JAVA_OPTS="-XX:MaxRAMPercentage=60"
-EXPOSE 8443
+EXPOSE 8080
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

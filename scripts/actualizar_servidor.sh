@@ -4,7 +4,7 @@
 # Lo ejecuta GitHub Actions al integrar en main, o a mano desde la PC de desarrollo
 # (Git Bash en Windows, o Linux/macOS):
 #
-#   ./scripts/actualizar_servidor.sh            # backend + frontend
+#   ./scripts/actualizar_servidor.sh            # todos los servicios
 #   ./scripts/actualizar_servidor.sh frontend   # solo uno de los servicios
 #
 # Variables:
@@ -24,14 +24,14 @@ cd "$(dirname "$0")/.."
 
 SERVIDOR="${SERVIDOR:?Indica SERVIDOR=usuario@host}"
 DESTINO="${DESTINO:-openaula}"
-SERVICIOS="${*:-backend frontend}"
+SERVICIOS="$*"
 read -r -a OPCIONES <<< "${SSH_OPCIONES:-}"
 
 # En el servidor se borran antes las carpetas de código fuente, para que un archivo
 # eliminado en el repositorio no siga compilándose allá.
 tar --exclude='frontend/node_modules' --exclude='frontend/dist' --exclude='frontend/.env' \
     --exclude='backend/target' --exclude='backend/uploads' \
-    -czf - backend frontend database scripts docker-compose.yml .env.example README.md |
+    -czf - backend frontend database nginx scripts docker-compose.yml .env.example README.md |
   ssh ${OPCIONES[@]+"${OPCIONES[@]}"} "$SERVIDOR" "set -e
     paquete=\$(mktemp)
     cat > \"\$paquete\"
@@ -42,6 +42,8 @@ tar --exclude='frontend/node_modules' --exclude='frontend/dist' --exclude='front
     rm -f \"\$paquete\"
     [ '${SOLO_COPIAR:-}' = 1 ] && exit 0
     docker compose up -d --build $SERVICIOS
+    # Un cambio en la configuración de Nginx solo se aplica al reiniciarlo.
+    docker compose restart nginx
     docker image prune -f > /dev/null
     docker compose ps"
 echo "Publicado en $SERVIDOR"

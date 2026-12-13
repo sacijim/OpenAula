@@ -1,6 +1,7 @@
 # =============================================================
 # OpenAula - orquestación con Docker Compose
-# Tres contenedores: base de datos (MySQL), backend (Spring Boot) y frontend (React en Tomcat).
+# Base de datos (MySQL), backend (Spring Boot), frontend (React en Tomcat) y, delante, Nginx.
+# Solo Nginx publica puertos (80 y 443): un dominio para todo.
 # Uso:  docker compose up -d --build
 # Los valores secretos se leen del archivo .env (ver .env.example).
 # =============================================================
@@ -45,8 +46,7 @@ services:
       DB_URL: jdbc:mysql://db:3306/openaula?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima
       DB_USUARIO: ${DB_USUARIO}
       DB_CLAVE: ${DB_CLAVE}
-      # Con un puerto distinto del 443, URL_WEB debe incluirlo (https://dominio:8444).
-      FRONTEND_URL: ${URL_WEB:-https://${DOMINIO}}
+      FRONTEND_URL: https://${DOMINIO}
       JWT_SECRETO: ${JWT_SECRETO}
       ADMIN_EMAILS: ${ADMIN_EMAILS}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-sin-configurar}
@@ -57,30 +57,36 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       ASISTENTE_MODELO: ${ASISTENTE_MODELO:-gemini-3.5-flash-lite}
       ASISTENTE_LIMITE_HORA: ${ASISTENTE_LIMITE_HORA:-30}
-      SSL_CERTIFICADO: file:/certs/fullchain.pem
-      SSL_CLAVE_PRIVADA: file:/certs/privkey.pem
     volumes:
       - materiales:/app/materiales
-      - ./certs:/certs:ro
-    ports:
-      - "8443:8443"
 
   frontend:
     build:
       context: ./frontend
       args:
-        VITE_API_URL: https://${DOMINIO_API}:8443
+        VITE_API_URL: https://${DOMINIO}
     container_name: openaula-frontend
     restart: unless-stopped
     mem_limit: ${MEMORIA_FRONTEND:-400m}
     depends_on:
       - backend
+
+  nginx:
+    image: nginx:stable-alpine
+    container_name: openaula-nginx
+    restart: unless-stopped
+    mem_limit: ${MEMORIA_NGINX:-100m}
+    depends_on:
+      - backend
+      - frontend
+    environment:
+      DOMINIO: ${DOMINIO}
     volumes:
+      - ./nginx/openaula.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ./certs:/certs:ro
     ports:
-      # PUERTO_HTTP solo redirige a HTTPS; si el 80 está ocupado, usar 127.0.0.1:8085.
-      - "${PUERTO_HTTP:-80}:8080"
-      - "${PUERTO_WEB:-443}:8443"
+      - "80:80"
+      - "443:443"
 
 volumes:
   datos_mysql:

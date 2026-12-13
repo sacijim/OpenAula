@@ -13,7 +13,7 @@ Proyecto del curso Taller VIII: Desarrollo de Aplicaciones II, Universidad Perua
 | Base de datos | MySQL 8.4 |
 | Backend | Java 21, Apache Maven, Spring Boot (Tomcat embebido), Spring Security, JPA |
 | Frontend | React con Vite, React Router, Axios, servido por Apache Tomcat |
-| Despliegue | Docker, Docker Compose, Azure, Let's Encrypt |
+| Despliegue | Docker, Docker Compose, Nginx, VPS Linux, Let's Encrypt |
 
 ## Estructura
 
@@ -23,6 +23,7 @@ openaula/
 ├── backend/         API REST con Spring Boot
 ├── frontend/        Interfaz con React
 ├── semana03-poo/    Práctica de Java y programación orientada a objetos
+├── nginx/           Puerta de entrada HTTPS (reparte entre React y la API)
 ├── scripts/         Certificados HTTPS y publicación en el servidor (actualizar_servidor.sh)
 ├── docker-compose.yml
 └── .env.example
@@ -67,24 +68,15 @@ Las pruebas de integración (`ApiSeguridadTest` y `FuncionesAvanzadasTest`) usan
 
 ## Producción con Docker
 
-1. Crear una máquina virtual Ubuntu (por ejemplo en Azure) con los puertos 22, 80, 443 y 8443 abiertos y una IP pública fija.
-2. En el proveedor del dominio, crear dos registros A hacia esa IP: uno para el frontend (`DOMINIO`) y otro para la API (`DOMINIO_API`).
-3. Instalar Docker, copiar el proyecto a una carpeta (por defecto `~/openaula`) y crear `.env` a partir de `.env.example`.
-4. Registrar las URL de retorno `https://<DOMINIO_API>:8443/login/oauth2/code/google` y `https://<DOMINIO_API>:8443/login/oauth2/code/microsoft`.
-5. Obtener el certificado (uno solo para los dos nombres) y levantar los servicios:
-   ```bash
-   sudo ./scripts/certificados.sh
-   docker compose up -d --build
-   ```
-6. Frontend: `https://<DOMINIO>` · API: `https://<DOMINIO_API>:8443`
+Nginx atiende los puertos 80 y 443 y reparte: `/api` y el inicio de sesión van a Spring Boot; el resto, al Tomcat que sirve React. Un solo dominio, sin números de puerto.
 
-**Servidor nuevo (Debian 13 o Ubuntu 24.04), en tres pasos:**
+En un VPS nuevo (Debian 13 o Ubuntu 24.04) con los puertos 22, 80 y 443 abiertos:
 
-1. Desde la PC, enviar el código: `SOLO_COPIAR=1 SERVIDOR=usuario@<servidor> ./scripts/actualizar_servidor.sh`
-2. En el servidor: `cd openaula && sudo ./scripts/preparar_servidor.sh` (instala Docker, crea el `.env` con claves aleatorias y programa la renovación del certificado).
-3. Apuntar los dos dominios a la IP y ejecutar `sudo ./scripts/certificados.sh && sudo docker compose up -d --build`.
-
-**Si el servidor ya usa los puertos 80 y 443** con otra aplicación: en `.env` poner `URL_WEB=https://<DOMINIO>:8444`, `PUERTO_WEB=8444` y `PUERTO_HTTP=127.0.0.1:8085`, abrir los puertos 8444 y 8443, y crear `cloudflare.ini` para validar el certificado por DNS (ver `scripts/certificados.sh`). La aplicación queda en `https://<DOMINIO>:8444`.
+1. En el proveedor del dominio, crear un registro A de `DOMINIO` hacia la IP del servidor.
+2. Desde la PC, enviar el código: `SOLO_COPIAR=1 SERVIDOR=usuario@<servidor> ./scripts/actualizar_servidor.sh`
+3. En el servidor: `cd openaula && sudo ./scripts/preparar_servidor.sh` (instala Docker, crea el `.env` con claves aleatorias y programa la renovación del certificado).
+4. Obtener el certificado y levantar los servicios: `sudo ./scripts/certificados.sh && sudo docker compose up -d --build`
+5. Registrar las URL de retorno `https://<DOMINIO>/login/oauth2/code/google` y `https://<DOMINIO>/login/oauth2/code/microsoft`, completar el `.env` y aplicar con `sudo docker compose up -d`.
 
 Para publicar cambios posteriores desde la PC de desarrollo: `SERVIDOR=usuario@<servidor> ./scripts/actualizar_servidor.sh` (sube el código y reconstruye; no toca `.env` ni los certificados del servidor).
 
