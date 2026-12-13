@@ -26,12 +26,12 @@ LOGO = ('<svg viewBox="0 0 64 64" width="48" height="48"><rect width="64" height
 
 def fuentes():
     """Barlow, la misma fuente de la plataforma, incrustada desde las dependencias del frontend."""
-    carpeta = os.path.join(BASE, "openaula", "frontend", "node_modules", "@fontsource", "barlow", "files")
+    carpeta = os.path.join(BASE, "frontend", "node_modules", "@fontsource", "barlow", "files")
     reglas = []
     for peso in (400, 500, 600, 700):
         ruta = os.path.join(carpeta, f"barlow-latin-{peso}-normal.woff2")
         if not os.path.exists(ruta):
-            raise SystemExit("Falta la fuente Barlow: ejecuta 'npm install' en openaula/frontend")
+            raise SystemExit("Falta la fuente Barlow: ejecuta 'npm install' en frontend/")
         with open(ruta, "rb") as f:
             datos = base64.b64encode(f.read()).decode()
         reglas.append(f"@font-face {{ font-family: Barlow; font-weight: {peso}; src: url(data:font/woff2;base64,{datos}); }}")

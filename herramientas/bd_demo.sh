@@ -3,7 +3,7 @@
 # La necesitan limpia "mvn test" y capturar_pantallas.py. Detén antes el backend.
 # Uso (Git Bash):  ./herramientas/bd_demo.sh
 set -euo pipefail
-cd "$(dirname "$0")/../openaula/database"
+cd "$(dirname "$0")/../database"
 NOMBRE=openaula-mysql-local
 DIR="$(command -v cygpath >/dev/null && cygpath -m "$PWD" || echo "$PWD")"
 docker rm -f "$NOMBRE" >/dev/null 2>&1 || true

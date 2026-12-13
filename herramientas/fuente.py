@@ -3,8 +3,8 @@
 import os
 import textwrap
 
-BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # carpeta OPENAULA
-RAIZ = os.path.join(BASE, "openaula")
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # raíz del repositorio
+RAIZ = BASE  # el código está en la raíz del repositorio
 CAPTURAS = os.path.join(BASE, "herramientas", "capturas")
 
 
