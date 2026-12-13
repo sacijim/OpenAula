@@ -22,6 +22,7 @@ public class CertificadoController {
     }
 
     @GetMapping("/mios")
+    @PreAuthorize("hasRole('ESTUDIANTE')")
     public List<CertificadoDto.Respuesta> mios(@AuthenticationPrincipal UsuarioAutenticado u) {
         return certificados.mios(u);
     }

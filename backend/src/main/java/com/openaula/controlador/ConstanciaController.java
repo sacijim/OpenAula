@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/constancia")
-@PreAuthorize("hasAuthority('CURSOS_VER')")
+@PreAuthorize("hasRole('ESTUDIANTE')")
 public class ConstanciaController {
 
     private final ConstanciaService constancia;

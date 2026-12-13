@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api, mensajeError } from '../api/cliente';
+import { useAuth } from '../contexto/AuthContext';
 import { IconoCerrar } from './Iconos';
 
 const BuhoContext = createContext(null);
@@ -11,6 +12,7 @@ export function useBuho() {
 }
 
 const SUGERENCIAS = ['¿Qué curso me recomiendas?', '¿Cómo voy en mis cursos?'];
+const SUGERENCIAS_GESTION = ['¿Qué puedo hacer con mi rol?', '¿Cómo preparo un curso?'];
 const SUGERENCIAS_LECCION = ['Explícame esta lección con un ejemplo', '¿Cuáles son las ideas principales?'];
 /** Lo que acepta el servidor por turno y lo que reenvía de la conversación. */
 const MAXIMO_TEXTO = 4000;
@@ -28,6 +30,7 @@ function DibujoBuho() {
 }
 
 function Panel({ leccion, onCerrar }) {
+  const esEstudiante = useAuth().esRol('ESTUDIANTE');
   const [activo, setActivo] = useState(null);
   const [mensajes, setMensajes] = useState([]);
   const [borrador, setBorrador] = useState('');
@@ -92,7 +95,7 @@ function Panel({ leccion, onCerrar }) {
       <header className="buho-cabecera">
         <div>
           <strong>Búho asistente</strong>
-          <span>{leccion ? `Lección: ${leccion.titulo}` : 'Dudas sobre tus cursos'}</span>
+          <span>{leccion ? `Lección: ${leccion.titulo}` : (esEstudiante ? 'Dudas sobre tus cursos' : 'Dudas sobre OpenAula')}</span>
         </div>
         <button type="button" className="icono-boton" onClick={onCerrar} aria-label="Cerrar el asistente"><IconoCerrar /></button>
       </header>
@@ -101,7 +104,7 @@ function Panel({ leccion, onCerrar }) {
         {activo && mensajes.length === 0 && (
           <div className="buho-sugerencias">
             <p>Pregúntame lo que no entiendas. No resuelvo tareas ni evaluaciones, pero te ayudo a razonarlas.</p>
-            {(leccion ? SUGERENCIAS_LECCION : SUGERENCIAS).map((s) => (
+            {(leccion ? SUGERENCIAS_LECCION : esEstudiante ? SUGERENCIAS : SUGERENCIAS_GESTION).map((s) => (
               <button key={s} type="button" className="boton boton-secundario boton-pequeno" onClick={() => enviar(s)}>{s}</button>
             ))}
           </div>

@@ -10,7 +10,7 @@ import {
   IconoLibro, IconoMatricula, IconoMenu, IconoSalir, IconoUsuarios, Logo,
 } from './Iconos';
 
-/** Menú lateral: cada opción aparece solo si el usuario tiene el permiso necesario. */
+/** Menú lateral: cada opción aparece solo si el usuario tiene el permiso (y el rol, si se pide). */
 const MENU = [
   { grupo: 'General', opciones: [
     { ruta: '/resumen', texto: 'Resumen', icono: IconoInicio, permisos: ['CURSOS_CREAR', 'CURSOS_PUBLICAR', 'REPORTES_VER'] },
@@ -29,8 +29,8 @@ const MENU = [
   ] },
   { grupo: 'Aprendizaje', opciones: [
     { ruta: '/catalogo', texto: 'Catálogo', icono: IconoCatalogo, permisos: ['CURSOS_VER'] },
-    { ruta: '/mis-cursos', texto: 'Mis cursos', icono: IconoGorro, permisos: ['CURSOS_VER'] },
-    { ruta: '/mis-certificados', texto: 'Mis certificados', icono: IconoCertificado, permisos: ['CURSOS_VER'] },
+    { ruta: '/mis-cursos', texto: 'Mis cursos', icono: IconoGorro, permisos: ['CURSOS_VER'], rol: 'ESTUDIANTE' },
+    { ruta: '/mis-certificados', texto: 'Mis certificados', icono: IconoCertificado, permisos: ['CURSOS_VER'], rol: 'ESTUDIANTE' },
   ] },
 ];
 
@@ -41,7 +41,7 @@ const TITULOS = {
 };
 
 export default function Plantilla() {
-  const { usuario, tiene, cerrarSesion } = useAuth();
+  const { usuario, tiene, esRol, cerrarSesion } = useAuth();
   const navegar = useNavigate();
   const { pathname } = useLocation();
   const seccion = pathname.split('/')[1];
@@ -73,7 +73,7 @@ export default function Plantilla() {
         </div>
         <nav>
           {MENU.map(({ grupo, opciones }) => {
-            const visibles = opciones.filter((o) => o.permisos.some(tiene));
+            const visibles = opciones.filter((o) => o.permisos.some(tiene) && (!o.rol || esRol(o.rol)));
             if (!visibles.length) return null;
             return (
               <div key={grupo}>

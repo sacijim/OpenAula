@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { API_URL, api, mensajeError } from '../api/cliente';
+import { useAuth } from '../contexto/AuthContext';
 import { useAvisos } from '../contexto/AvisosContext';
 import { Cargando, Vacio, useConsulta } from '../componentes/Comunes';
 import { IconoAtras, IconoCheck } from '../componentes/Iconos';
@@ -14,7 +15,8 @@ export default function CursoDetalle() {
   const navegar = useNavigate();
   const avisar = useAvisos();
   const { datos: curso, cargando, error } = useConsulta(`/cursos/${id}`);
-  const mios = useConsulta('/matriculas/mias');
+  const esEstudiante = useAuth().esRol('ESTUDIANTE');
+  const mios = useConsulta(esEstudiante ? '/matriculas/mias' : null);
   const [enviando, setEnviando] = useState(false);
 
   if (cargando) return <Cargando />;
@@ -52,8 +54,8 @@ export default function CursoDetalle() {
             </p>
           )}
           <div className="ficha-accion">
-            {matriculado
-              ? <Link className="boton boton-acento" to={`/aula/${id}`}>Ir al aula</Link>
+            {!esEstudiante ? <span className="pequeno tenue">Solo las cuentas de estudiante se matriculan.</span>
+              : matriculado ? <Link className="boton boton-acento" to={`/aula/${id}`}>Ir al aula</Link>
               : !curso.finalizado && <button type="button" className="boton" disabled={enviando} onClick={matricularme}>Matricularme</button>}
           </div>
         </div>

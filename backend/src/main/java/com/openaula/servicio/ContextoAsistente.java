@@ -4,6 +4,7 @@ import com.openaula.excepcion.SinPermisoException;
 import com.openaula.modelo.Curso;
 import com.openaula.modelo.Leccion;
 import com.openaula.modelo.Matricula;
+import com.openaula.modelo.Rol;
 import com.openaula.repositorio.CursoRepository;
 import com.openaula.repositorio.LeccionRepository;
 import com.openaula.repositorio.MatriculaRepository;
@@ -56,8 +57,10 @@ public class ContextoAsistente {
 
     /** Lo propio de quien pregunta: cambia en cada consulta. */
     public String personal(UsuarioAutenticado u, Long leccionId) {
+        boolean estudiante = Rol.ESTUDIANTE.equals(u.rol());
         StringBuilder texto = new StringBuilder("<material tipo=\"avance\">\n");
-        List<Matricula> mias = matriculas.delEstudiante(u.id());
+        texto.append("Rol de quien pregunta: ").append(u.rol().toLowerCase()).append('\n');
+        List<Matricula> mias = estudiante ? matriculas.delEstudiante(u.id()) : List.of();
         for (Matricula m : mias) {
             long total = cursos.contarLecciones(m.getCurso().getId());
             long hechas = m.getLeccionesCompletadas().size();
@@ -65,7 +68,7 @@ public class ContextoAsistente {
                     .append(": ").append(Math.min(hechas, total)).append(" de ").append(total)
                     .append(" lecciones completadas\n");
         }
-        if (mias.isEmpty()) {
+        if (estudiante && mias.isEmpty()) {
             texto.append("Todavía no está matriculado en ningún curso.\n");
         }
         texto.append("</material>");

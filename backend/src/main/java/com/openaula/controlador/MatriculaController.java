@@ -28,18 +28,20 @@ public class MatriculaController {
 
     @PostMapping("/cursos/{cursoId}/matricula")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAuthority('CURSOS_VER')")
+    @PreAuthorize("hasRole('ESTUDIANTE')")
     public MatriculaDto.Respuesta matricularme(@PathVariable Long cursoId,
                                                @AuthenticationPrincipal UsuarioAutenticado u) {
         return matriculas.matricularme(cursoId, u);
     }
 
     @GetMapping("/matriculas/mias")
+    @PreAuthorize("hasRole('ESTUDIANTE')")
     public List<MatriculaDto.MiCurso> misCursos(@AuthenticationPrincipal UsuarioAutenticado u) {
         return matriculas.misCursos(u);
     }
 
     @PutMapping("/lecciones/{leccionId}/completada")
+    @PreAuthorize("hasRole('ESTUDIANTE')")
     public Map<String, Integer> marcar(@PathVariable Long leccionId, @RequestBody CambioAvance datos,
                                        @AuthenticationPrincipal UsuarioAutenticado u) {
         return Map.of("progreso", matriculas.marcarLeccion(leccionId, datos.completada(), u));

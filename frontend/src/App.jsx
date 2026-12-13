@@ -51,10 +51,10 @@ export default function App() {
               <Route path="/certificados" element={<RutaProtegida permisos={['CERTIFICADOS_GESTIONAR']}><Certificados /></RutaProtegida>} />
               <Route path="/catalogo" element={<Catalogo />} />
               <Route path="/catalogo/:id" element={<CursoDetalle />} />
-              <Route path="/mis-cursos" element={<MisCursos />} />
-              <Route path="/mis-certificados" element={<MisCertificados />} />
+              <Route path="/mis-cursos" element={<RutaProtegida rol="ESTUDIANTE"><MisCursos /></RutaProtegida>} />
+              <Route path="/mis-certificados" element={<RutaProtegida rol="ESTUDIANTE"><MisCertificados /></RutaProtegida>} />
               <Route path="/aula/:id" element={<Aula />} />
-              <Route path="/evaluaciones/:id/rendir" element={<RendirEvaluacion />} />
+              <Route path="/evaluaciones/:id/rendir" element={<RutaProtegida rol="ESTUDIANTE"><RendirEvaluacion /></RutaProtegida>} />
               <Route path="/intentos/:id" element={<ResultadoIntento />} />
               <Route path="*" element={<Vacio texto="Esta página no existe. Revisa la dirección."><p><Link className="boton" to="/">Ir al inicio</Link></p></Vacio>} />
             </Route>

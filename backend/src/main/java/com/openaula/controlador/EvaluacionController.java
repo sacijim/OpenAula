@@ -115,18 +115,20 @@ public class EvaluacionController {
     // ---------------- Intentos (estudiante) ----------------
 
     @PostMapping("/evaluaciones/{id}/intentos")
-    @PreAuthorize("hasAuthority('CURSOS_VER')")
+    @PreAuthorize("hasRole('ESTUDIANTE')")
     public EvaluacionDto.IntentoIniciado iniciar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado u) {
         return intentos.iniciar(id, u);
     }
 
     @GetMapping("/evaluaciones/{id}/mis-intentos")
+    @PreAuthorize("hasRole('ESTUDIANTE')")
     public List<EvaluacionDto.Resultado> misIntentos(@PathVariable Long id,
                                                      @AuthenticationPrincipal UsuarioAutenticado u) {
         return intentos.misIntentos(id, u);
     }
 
     @PostMapping("/intentos/{id}/envio")
+    @PreAuthorize("hasRole('ESTUDIANTE')")
     public EvaluacionDto.Resultado enviar(@PathVariable Long id, @Valid @RequestBody EvaluacionDto.Envio datos,
                                           @AuthenticationPrincipal UsuarioAutenticado u) {
         return intentos.enviar(id, datos, u);
