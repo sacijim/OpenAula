@@ -78,6 +78,12 @@ Las pruebas de integración (`ApiSeguridadTest` y `FuncionesAvanzadasTest`) usan
    ```
 6. Frontend: `https://<DOMINIO>` · API: `https://<DOMINIO_API>:8443`
 
+**Servidor nuevo (Debian 13 o Ubuntu 24.04), en tres pasos:**
+
+1. Desde la PC, enviar el código: `SOLO_COPIAR=1 SERVIDOR=usuario@<servidor> ./scripts/actualizar_servidor.sh`
+2. En el servidor: `cd openaula && sudo ./scripts/preparar_servidor.sh` (instala Docker, crea el `.env` con claves aleatorias y programa la renovación del certificado).
+3. Apuntar los dos dominios a la IP y ejecutar `sudo ./scripts/certificados.sh && sudo docker compose up -d --build`.
+
 **Si el servidor ya usa los puertos 80 y 443** con otra aplicación: en `.env` poner `URL_WEB=https://<DOMINIO>:8444`, `PUERTO_WEB=8444` y `PUERTO_HTTP=127.0.0.1:8085`, abrir los puertos 8444 y 8443, y crear `cloudflare.ini` para validar el certificado por DNS (ver `scripts/certificados.sh`). La aplicación queda en `https://<DOMINIO>:8444`.
 
 Para publicar cambios posteriores desde la PC de desarrollo: `SERVIDOR=usuario@<servidor> ./scripts/actualizar_servidor.sh` (sube el código y reconstruye; no toca `.env` ni los certificados del servidor).
@@ -105,9 +111,9 @@ Conviene además proteger la rama `main` para que solo acepte pull requests con 
 
 ## Búho asistente (opcional)
 
-El botón del búho responde dudas sobre las lecciones con la API de Anthropic. Se activa poniendo `ANTHROPIC_API_KEY` en el `.env` del servidor (el uso se paga: conviene fijar un límite de gasto en la consola). Sin clave, la plataforma funciona igual y el panel avisa que el asistente no está activado.
+El botón del búho responde dudas sobre las lecciones con la API de Gemini. Se activa poniendo `GEMINI_API_KEY` en el `.env` del servidor (clave de Google AI Studio). En el plan gratuito Google puede usar y revisar lo que se envía; en el de pago, no. Sus condiciones exigen que quienes usen la aplicación sean mayores de 18 años. Sin clave, la plataforma funciona igual y el panel avisa que el asistente no está activado.
 
-- `ASISTENTE_MODELO` (por defecto `claude-opus-5-5`) y `ASISTENTE_LIMITE_HORA` (30 preguntas por usuario y hora).
+- `ASISTENTE_MODELO` (por defecto `gemini-3.5-flash-lite`) y `ASISTENTE_LIMITE_HORA` (30 preguntas por usuario y hora).
 - Al proveedor se le envía la pregunta, los últimos turnos, el catálogo publicado, el avance del estudiante y la lección abierta si tiene acceso. No se envían nombres, correos ni preguntas o respuestas de evaluaciones.
 - Las instrucciones le piden no resolver tareas ni evaluaciones; es una ayuda, no un control infalible.
 

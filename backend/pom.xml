@@ -49,12 +49,6 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
         </dependency>
-        <!-- SDK oficial de Anthropic: el búho asistente -->
-        <dependency>
-            <groupId>com.anthropic</groupId>
-            <artifactId>anthropic-java</artifactId>
-            <version>3.21.0</version>
-        </dependency>
         <!-- Controlador JDBC de MySQL -->
         <dependency>
             <groupId>com.mysql</groupId>

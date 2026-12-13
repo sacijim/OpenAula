@@ -44,6 +44,7 @@ CAPTURAS = [
     ("evaluacion_editor.png", 2, "/evaluaciones/1", None),
     ("catalogo.png", 4, "/catalogo", None),
     ("aula.png", 4, "/aula/1", None),
+    ("mis_cursos.png", 4, "/mis-cursos", None),
     ("sin_permiso.png", 4, "/cursos", None),
 ]
 
@@ -81,7 +82,7 @@ def esperar(pagina):
 
 
 def abrir(navegador, usuario, ruta):
-    contexto = navegador.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, locale="es-PE")
+    contexto = navegador.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, locale="es-PE", bypass_csp=True)
     pagina = contexto.new_page()
     pagina.goto(FRONT + "/login")
     pagina.evaluate("t => localStorage.setItem('openaula_token', t)", token(usuario))
@@ -181,7 +182,7 @@ def main():
             subir_portada(sys.argv[1])
         navegador = p.chromium.launch(args=["--lang=es"])
         for archivo, usuario, ruta, accion in CAPTURAS:
-            contexto = navegador.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, locale="es-PE")
+            contexto = navegador.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, locale="es-PE", bypass_csp=True)
             pagina = contexto.new_page()
             pagina.goto(FRONT + "/login")
             if usuario:

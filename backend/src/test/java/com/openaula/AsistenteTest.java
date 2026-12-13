@@ -31,18 +31,19 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 /**
- * El búho contra un servidor falso que imita a la API de Anthropic: no usa clave real ni gasta nada.
+ * El búho contra un servidor falso que imita a la API de Gemini: no usa clave real ni gasta nada.
  * Cada prueba usa un usuario distinto porque el límite por hora se cuenta en memoria.
  */
 @SpringBootTest(properties = {
         "openaula.jwt-secreto=ZXN0YS1lcy1sYS1jbGF2ZS1kZS1wcnVlYmFzLWRlLW9wZW5hdWxhLTEyMzQ1Njc4OQ==",
         "openaula.asistente.clave=clave-de-prueba",
-        "openaula.asistente.modelo=claude-opus-5-5",
+        "openaula.asistente.modelo=gemini-3.5-flash-lite",
         "openaula.asistente.limite-hora=3"})
 @Transactional
 class AsistenteTest {
 
     private static final List<String> PETICIONES = new CopyOnWriteArrayList<>();
+    private static final List<String> LLAMADAS = new CopyOnWriteArrayList<>();
     private static HttpServer proveedor;
     private static volatile int estadoProveedor = 200;
 
@@ -59,16 +60,15 @@ class AsistenteTest {
     static void encender() throws IOException {
         proveedor = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         proveedor.createContext("/", intercambio -> {
+            LLAMADAS.add(intercambio.getRequestURI() + " " + intercambio.getRequestHeaders().getFirst("x-goog-api-key"));
             PETICIONES.add(new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             String cuerpo = estadoProveedor == 200
                     ? """
-                      {"id":"msg_prueba","type":"message","role":"assistant","model":"claude-opus-5-5",
-                       "content":[{"type":"text","text":"Respuesta de prueba"}],"stop_reason":"end_turn",
-                       "stop_sequence":null,"usage":{"input_tokens":1,"output_tokens":1}}"""
-                    : "{\"type\":\"error\",\"error\":{\"type\":\"api_error\",\"message\":\"detalle interno\"}}";
+                      {"candidates":[{"content":{"role":"model","parts":[{"text":"razonamiento","thought":true},
+                       {"text":"Respuesta de prueba"}]},"finishReason":"STOP"}],"modelVersion":"gemini-3.5-flash-lite"}"""
+                    : "{\"error\":{\"code\":500,\"message\":\"detalle interno\",\"status\":\"INTERNAL\"}}";
             byte[] bytes = cuerpo.getBytes(StandardCharsets.UTF_8);
             intercambio.getResponseHeaders().add("Content-Type", "application/json");
-            intercambio.getResponseHeaders().add("x-should-retry", "false");
             intercambio.sendResponseHeaders(estadoProveedor, bytes.length);
             intercambio.getResponseBody().write(bytes);
             intercambio.close();
@@ -90,6 +90,7 @@ class AsistenteTest {
     void preparar() {
         mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
         PETICIONES.clear();
+        LLAMADAS.clear();
         estadoProveedor = 200;
     }
 
@@ -116,7 +117,9 @@ class AsistenteTest {
 
         String enviado = PETICIONES.getFirst();
         assertThat(enviado).contains("Fundamentos de bases de datos con MySQL", "3 de 5 lecciones completadas",
-                "Una variable es una caja", "cache_control", "claude-opus-5-5", "fallbacks");
+                "Una variable es una caja", "systemInstruction");
+        assertThat(LLAMADAS.getFirst())
+                .isEqualTo("/v1beta/models/gemini-3.5-flash-lite:generateContent clave-de-prueba");
         // Ni preguntas de evaluaciones, ni el curso en borrador, ni nombre o correo de quien pregunta.
         assertThat(enviado).doesNotContain("contiene el compilador de Java?", "qué es un programa",
                 "Redes: cómo se comunica", "Ana Torres", "@example.com");

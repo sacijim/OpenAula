@@ -1,22 +1,12 @@
 package com.openaula.servicio;
 
-import com.anthropic.client.AnthropicClient;
-import com.anthropic.client.okhttp.AnthropicOkHttpClient;
-import com.anthropic.errors.AnthropicException;
-import com.anthropic.errors.AnthropicServiceException;
-import com.anthropic.models.beta.AnthropicBeta;
-import com.anthropic.models.beta.messages.BetaCacheControlEphemeral;
-import com.anthropic.models.beta.messages.BetaMessage;
-import com.anthropic.models.beta.messages.BetaOutputConfig;
-import com.anthropic.models.beta.messages.BetaStopReason;
-import com.anthropic.models.beta.messages.BetaTextBlockParam;
-import com.anthropic.models.beta.messages.MessageCreateParams;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.openaula.config.OpenAulaProperties;
 import com.openaula.dto.AsistenteDto;
 import com.openaula.excepcion.AsistenteException;
 import com.openaula.excepcion.ReglaNegocioException;
 import com.openaula.seguridad.UsuarioAutenticado;
-import jakarta.annotation.PreDestroy;
+import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
@@ -24,19 +14,30 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
-/** El búho: responde dudas de estudio con Claude, a través del SDK oficial de Anthropic. */
+/** El búho: responde dudas de estudio con Gemini, por su API REST (generateContent). */
 @Service
 public class AsistenteService {
 
     private static final Logger log = LoggerFactory.getLogger(AsistenteService.class);
     private static final int MAXIMO_TURNOS = 10;
+    private static final String URL_GEMINI = "https://generativelanguage.googleapis.com";
+    private static final Set<String> BLOQUEOS = Set.of("SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII");
+    private static final String RECHAZO =
+            "No puedo ayudar con esa consulta. Prueba preguntando de otra forma sobre tus cursos.";
 
     /** Instrucciones fijas: no llevan datos que cambien entre consultas. */
     static final String INSTRUCCIONES = """
@@ -73,7 +74,7 @@ public class AsistenteService {
     private final ContextoAsistente contexto;
     private final String modelo;
     private final int limitePorHora;
-    private final AnthropicClient cliente;
+    private final RestClient cliente;
     private final Map<Long, Deque<Instant>> consultas = new ConcurrentHashMap<>();
 
     public AsistenteService(ContextoAsistente contexto, OpenAulaProperties propiedades) {
@@ -84,22 +85,16 @@ public class AsistenteService {
         this.cliente = ajustes.clave().isBlank() ? null : crearCliente(ajustes);
     }
 
-    private static AnthropicClient crearCliente(OpenAulaProperties.Asistente ajustes) {
-        var constructor = AnthropicOkHttpClient.builder()
-                .apiKey(ajustes.clave())
-                .timeout(Duration.ofSeconds(60))
-                .maxRetries(1);
-        if (!ajustes.urlBase().isBlank()) {
-            constructor.baseUrl(ajustes.urlBase());
-        }
-        return constructor.build();
-    }
-
-    @PreDestroy
-    void cerrar() {
-        if (cliente != null) {
-            cliente.close();
-        }
+    private static RestClient crearCliente(OpenAulaProperties.Asistente ajustes) {
+        var fabrica = new JdkClientHttpRequestFactory(
+                HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build());
+        fabrica.setReadTimeout(Duration.ofSeconds(60));
+        return RestClient.builder()
+                .requestFactory(fabrica)
+                .baseUrl(ajustes.urlBase().isBlank() ? URL_GEMINI : ajustes.urlBase())
+                // La clave va en una cabecera, nunca en la URL (que podría quedar en registros).
+                .defaultHeader("x-goog-api-key", ajustes.clave())
+                .build();
     }
 
     public boolean activo() {
@@ -113,61 +108,84 @@ public class AsistenteService {
         List<AsistenteDto.Turno> turnos = turnosValidos(consulta.mensajes());
         contarConsulta(u.id());
 
-        var peticion = MessageCreateParams.builder()
-                .model(modelo)
-                .maxTokens(4000L)
-                .systemOfBetaTextBlockParams(List.of(
-                        bloque(INSTRUCCIONES).build(),
-                        // Hasta aquí es igual para todos: es lo que el proveedor puede reutilizar de su caché.
-                        bloque(contexto.catalogo())
-                                .cacheControl(BetaCacheControlEphemeral.builder().build())
-                                .build(),
-                        bloque(contexto.personal(u, consulta.leccionId())).build()));
-        for (AsistenteDto.Turno t : turnos) {
-            if ("usuario".equals(t.rol())) {
-                peticion.addUserMessage(t.texto());
-            } else {
-                peticion.addAssistantMessage(t.texto());
-            }
-        }
-        // Haiku 4.5 y anteriores no admiten el nivel de esfuerzo.
-        if (!modelo.startsWith("claude-haiku-4")) {
-            peticion.outputConfig(BetaOutputConfig.builder().effort(BetaOutputConfig.Effort.LOW).build());
-        }
-        // Si el modelo principal rechaza una consulta, el proveedor la reintenta con otro modelo.
-        if (modelo.startsWith("claude-opus-5") || modelo.startsWith("claude-sonnet-5-5")
-                || modelo.startsWith("claude-fable-5")) {
-            peticion.fallbacksDefault().addBeta(AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01);
-        }
+        var peticion = new Peticion(
+                new Contenido(null, List.of(
+                        new Parte(INSTRUCCIONES, null),
+                        new Parte(contexto.catalogo(), null),
+                        new Parte(contexto.personal(u, consulta.leccionId()), null))),
+                turnos.stream()
+                        .map(t -> new Contenido("usuario".equals(t.rol()) ? "user" : "model",
+                                List.of(new Parte(t.texto(), null))))
+                        .toList(),
+                new Ajustes(2048));
 
         try {
-            return texto(cliente.beta().messages().create(peticion.build()));
-        } catch (AnthropicServiceException e) {
-            log.warn("El proveedor del asistente respondió {}", e.statusCode());
+            return texto(cliente.post()
+                    .uri("/v1beta/models/{modelo}:generateContent", modelo)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(peticion)
+                    .retrieve()
+                    .body(Respuesta.class));
+        } catch (RestClientResponseException e) {
+            log.warn("El proveedor del asistente respondió {}", e.getStatusCode().value());
             throw falloProveedor();
-        } catch (AnthropicException e) {
+        } catch (RestClientException e) {
             log.warn("No se pudo consultar al proveedor del asistente: {}", e.getClass().getSimpleName());
             throw falloProveedor();
         }
     }
 
-    private static BetaTextBlockParam.Builder bloque(String texto) {
-        return BetaTextBlockParam.builder().text(texto);
-    }
-
-    private static String texto(BetaMessage mensaje) {
-        if (mensaje.stopReason().filter(BetaStopReason.REFUSAL::equals).isPresent()) {
-            return "No puedo ayudar con esa consulta. Prueba preguntando de otra forma sobre tus cursos.";
+    private static String texto(Respuesta respuesta) {
+        if (respuesta == null) {
+            throw falloProveedor();
         }
-        String texto = mensaje.content().stream()
-                .flatMap(b -> b.text().stream())
-                .map(b -> b.text())
-                .collect(Collectors.joining("\n"))
+        if (respuesta.promptFeedback() != null && respuesta.promptFeedback().blockReason() != null) {
+            return RECHAZO;
+        }
+        if (respuesta.candidates() == null || respuesta.candidates().isEmpty()) {
+            throw falloProveedor();
+        }
+        Candidato candidato = respuesta.candidates().getFirst();
+        if (candidato.finishReason() != null && BLOQUEOS.contains(candidato.finishReason())) {
+            return RECHAZO;
+        }
+        List<Parte> partes = candidato.content() == null || candidato.content().parts() == null
+                ? List.of() : candidato.content().parts();
+        String texto = partes.stream()
+                // Las partes de razonamiento del modelo no se muestran.
+                .filter(p -> !Boolean.TRUE.equals(p.thought()))
+                .map(Parte::text)
+                .filter(Objects::nonNull)
+                .collect(Collectors.joining())
                 .strip();
         if (texto.isEmpty()) {
             throw falloProveedor();
         }
         return texto;
+    }
+
+    // Formato de la API generateContent: solo los campos que se usan.
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record Parte(String text, Boolean thought) {
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record Contenido(String role, List<Parte> parts) {
+    }
+
+    record Ajustes(int maxOutputTokens) {
+    }
+
+    record Peticion(Contenido systemInstruction, List<Contenido> contents, Ajustes generationConfig) {
+    }
+
+    record Candidato(Contenido content, String finishReason) {
+    }
+
+    record Bloqueo(String blockReason) {
+    }
+
+    record Respuesta(List<Candidato> candidates, Bloqueo promptFeedback) {
     }
 
     private static AsistenteException falloProveedor() {

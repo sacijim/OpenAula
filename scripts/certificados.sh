@@ -10,8 +10,8 @@
 #     otra aplicación ocupa el puerto 80. El archivo lleva una sola línea y permisos 600:
 #       dns_cloudflare_api_token = <token con permiso Zone:DNS:Edit solo del dominio>
 #
-# Programar la renovación mensual:  sudo crontab -e  y agregar
-#   0 4 1 * * cd /home/USUARIO/openaula && ./scripts/certificados.sh >> /var/log/openaula-cert.log 2>&1
+# La renovación semanal la programa preparar_servidor.sh. A mano:  sudo crontab -e  y agregar
+#   0 4 * * 1 cd /home/USUARIO/openaula && ./scripts/certificados.sh >> /var/log/openaula-cert.log 2>&1
 # =============================================================
 set -euo pipefail
 cd "$(dirname "$0")/.."

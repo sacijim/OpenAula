@@ -265,23 +265,42 @@ def titulos(datos, semana):
     return lista + [(1, "Conclusiones"), (1, "Referencias")]
 
 
+def exportar_con_word(ruta_docx, ruta_pdf):
+    """Convierte a PDF con Microsoft Word (Windows). Devuelve False si no se pudo."""
+    import subprocess
+    orden = ("$w = New-Object -ComObject Word.Application; try { "
+             "$d = $w.Documents.Open($env:OA_DOCX, $false, $true); "
+             "$d.ExportAsFixedFormat($env:OA_PDF, 17); $d.Close($false) } finally { $w.Quit() }")
+    entorno = dict(os.environ, OA_DOCX=os.path.abspath(ruta_docx), OA_PDF=ruta_pdf)
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-Command", orden], env=entorno,
+                       capture_output=True, timeout=300, check=True)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return os.path.exists(ruta_pdf)
+
+
 def paginas_de(ruta_docx, lista):
     """Calcula en qué página cae cada título convirtiendo a PDF con LibreOffice.
-    Si LibreOffice no está instalado, deja el índice para que Word lo actualice."""
+    Usa LibreOffice o, en Windows, Word; sin ninguno, deja el índice para actualizarlo a mano."""
     import re
     import shutil
-    soffice = shutil.which("soffice") or shutil.which("soffice.exe")
-    if not soffice:
-        print("Aviso: sin LibreOffice; al abrir en Word, clic derecho en el índice > Actualizar campos")
-        return [(n, t, "") for n, t in lista]
     import subprocess
     import tempfile
+
+    import pymupdf as fitz
+
+    soffice = shutil.which("soffice") or shutil.which("soffice.exe")
     tmp = tempfile.mkdtemp()
-    subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", tmp, ruta_docx],
-                   capture_output=True, check=True)
     pdf = os.path.join(tmp, os.path.basename(ruta_docx).replace(".docx", ".pdf"))
-    texto = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True).stdout
-    paginas = [re.sub(r"\s+", "", t) for t in texto.split("\f")]
+    if soffice:
+        subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", tmp, ruta_docx],
+                       capture_output=True, check=True)
+    elif not exportar_con_word(ruta_docx, pdf):
+        print("Aviso: sin LibreOffice ni Word; al abrir en Word, clic derecho en el índice > Actualizar campos")
+        return [(n, t, "") for n, t in lista]
+    with fitz.open(pdf) as documento:
+        paginas = [re.sub(r"\s+", "", hoja.get_text()) for hoja in documento]
     indices = [i for i, t in enumerate(paginas) if "......" in t]
     resultado, desde = [], (max(indices) + 2 if indices else 3)
     for nivel, titulo in lista:
@@ -333,6 +352,10 @@ def construir(datos, semana, ruta, entradas):
     for parrafo in datos["conclusiones"]:
         esc.p(parrafo)
     referencias(esc, datos["referencias"])
+    # Word no abre el documento si dos dibujos comparten identificador, y los del encabezado
+    # de la carátula ya usan números bajos: los del cuerpo se renumeran aparte.
+    for numero, propiedades in enumerate(doc.element.body.iter(qn("wp:docPr")), start=1000):
+        propiedades.set("id", str(numero))
     doc.save(ruta)
 
 

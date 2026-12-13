@@ -7,8 +7,9 @@
 #   ./scripts/actualizar_servidor.sh            # backend + frontend
 #   ./scripts/actualizar_servidor.sh frontend   # solo uno de los servicios
 #
-# Variables opcionales:
-#   SERVIDOR       usuario@host del servidor
+# Variables:
+#   SERVIDOR       usuario@host del servidor (obligatoria)
+#   SOLO_COPIAR    =1 envía el código sin levantar nada (primera vez en un servidor nuevo)
 #   DESTINO        carpeta en el servidor (por defecto "openaula", dentro del inicio del usuario)
 #   SSH_OPCIONES   opciones de ssh (clave, puerto...)
 #
@@ -21,7 +22,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SERVIDOR="${SERVIDOR:-maricielo@198.245.52.24}"
+SERVIDOR="${SERVIDOR:?Indica SERVIDOR=usuario@host}"
 DESTINO="${DESTINO:-openaula}"
 SERVICIOS="${*:-backend frontend}"
 read -r -a OPCIONES <<< "${SSH_OPCIONES:-}"
@@ -34,10 +35,12 @@ tar --exclude='frontend/node_modules' --exclude='frontend/dist' --exclude='front
   ssh ${OPCIONES[@]+"${OPCIONES[@]}"} "$SERVIDOR" "set -e
     paquete=\$(mktemp)
     cat > \"\$paquete\"
+    mkdir -p $DESTINO
     cd $DESTINO
     rm -rf backend/src frontend/src
     tar -xzf \"\$paquete\"
     rm -f \"\$paquete\"
+    [ '${SOLO_COPIAR:-}' = 1 ] && exit 0
     docker compose up -d --build $SERVICIOS
     docker image prune -f > /dev/null
     docker compose ps"

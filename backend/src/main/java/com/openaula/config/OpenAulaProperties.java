@@ -41,7 +41,7 @@ public record OpenAulaProperties(
     }
 
     /**
-     * @param clave      clave de la API de Anthropic; vacía = asistente desactivado
+     * @param clave      clave de la API de Gemini; vacía = asistente desactivado
      * @param modelo     identificador del modelo
      * @param urlBase    solo para pruebas con un servidor falso
      * @param limiteHora preguntas por usuario y por hora
@@ -49,7 +49,7 @@ public record OpenAulaProperties(
     public record Asistente(String clave, String modelo, String urlBase, int limiteHora) {
         public Asistente {
             clave = clave == null ? "" : clave.strip();
-            modelo = modelo == null || modelo.isBlank() ? "claude-opus-5-5" : modelo.strip();
+            modelo = modelo == null || modelo.isBlank() ? "gemini-3.5-flash-lite" : modelo.strip();
             urlBase = urlBase == null ? "" : urlBase.strip();
             if (limiteHora <= 0) {
                 limiteHora = 30;

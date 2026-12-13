@@ -17,7 +17,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
-/** Sin clave de Anthropic la plataforma funciona y el búho avisa que no está activado. */
+/** Sin clave de Gemini la plataforma funciona y el búho avisa que no está activado. */
 @SpringBootTest(properties = {
         "openaula.jwt-secreto=ZXN0YS1lcy1sYS1jbGF2ZS1kZS1wcnVlYmFzLWRlLW9wZW5hdWxhLTEyMzQ1Njc4OQ==",
         "openaula.asistente.clave="})

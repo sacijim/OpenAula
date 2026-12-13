@@ -23,6 +23,7 @@ INFORMES = {
                     "Instructor: lo asigna un administrador.",
                     "Administrador: lo asigna otro administrador o la configuración inicial del servidor.",
                 ]),
+                ("p", "Al pie del menú se elige el diseño de la plataforma: Plano y metro o Bosque. La elección queda guardada en ese navegador."),
                 ("p", "El menú lateral muestra solo las opciones que el rol permite. Para salir se usa Cerrar sesión, al final del menú. Por seguridad, la sesión se cierra sola después de ocho horas. En un celular, el menú se abre con el botón de tres líneas de la esquina superior izquierda."),
                 ("h2", "Notificaciones"),
                 ("p", "La campana de la barra superior muestra cuántos avisos faltan leer: anuncios nuevos, calificaciones, certificados obtenidos, matrículas, ensayos por calificar o cursos por revisar, según el rol. Al pulsar un aviso se abre la pantalla relacionada y queda marcado como leído; con Marcar todas como leídas se limpian todos."),
@@ -115,9 +116,12 @@ INFORMES = {
                 ("ol", [
                     "Entrar a Catálogo; buscar por título o etiqueta, filtrar por categoría o pulsar una etiqueta (#java) para ver los cursos relacionados.",
                     "Pulsar Ver curso para revisar la descripción, los objetivos y los requisitos.",
-                    "Pulsar Matricularme. El curso aparece en Mis cursos.",
+                    "Pulsar Matricularme. El curso aparece en Mis cursos. Solo las cuentas de estudiante se matriculan.",
                 ]),
                 ("fig", captura("catalogo.png"), "Catálogo de cursos", None),
+                ("h2", "Racha y ranking semanal"),
+                ("p", "En Mis cursos, Tu racha cuenta los días seguidos con estudio: suma un día al completar una lección o empezar una evaluación. El Ranking de la semana muestra a las cinco personas estudiantes con más días de estudio desde el lunes, con el nombre abreviado."),
+                ("fig", captura("mis_cursos.png"), "Mis cursos con la racha y el ranking semanal", None),
                 ("h2", "Estudiar en el aula"),
                 ("ol", [
                     "En Mis cursos pulsar Empezar o Continuar.",
@@ -145,7 +149,21 @@ INFORMES = {
                 ]),
                 ("fig", captura("certificado.png"), "Certificado y su verificación", None),
             ]),
-            dict(n=5, titulo="5. Problemas frecuentes", bloques=[
+            dict(n=5, titulo="5. Búho, el asistente de estudio", bloques=[
+                ("p", "El botón del búho, abajo a la derecha, abre un asistente de inteligencia artificial. Explica conceptos de la lección abierta, sugiere qué cursos seguir y en qué orden, y resuelve dudas sobre el uso de la plataforma según el rol."),
+                ("ol", [
+                    "Pulsar el botón del búho.",
+                    "Elegir una de las preguntas sugeridas o escribir la duda.",
+                    "Cerrar el panel con la equis o con la tecla Escape.",
+                ]),
+                ("ul", [
+                    "No entrega respuestas de tareas ni de evaluaciones, y no aparece mientras se rinde una.",
+                    "Puede equivocarse: conviene contrastar con las lecciones.",
+                    "El servicio es de Google (Gemini): no se deben escribir datos personales en las preguntas.",
+                    "Si el servidor no tiene el asistente activado, el panel lo indica y el resto de la plataforma funciona igual.",
+                ]),
+            ]),
+            dict(n=6, titulo="6. Problemas frecuentes", bloques=[
                 ("ul", [
                     "Tu cuenta está desactivada: un administrador debe activarla desde Personas.",
                     "El proveedor no confirmó tu correo: usar una cuenta de Google con correo verificado o una cuenta de Microsoft válida.",

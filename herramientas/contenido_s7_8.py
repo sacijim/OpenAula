@@ -115,7 +115,7 @@ INFORMES = {
     8: dict(
         introduccion=[
             "La última semana lleva OpenAula del computador del desarrollador a un servidor de producción. Como en el ensayo general antes del estreno, primero se prueba todo, luego se empaqueta y finalmente se publica en Internet con un dominio y conexión segura HTTPS.",
-            "El informe cubre las pruebas, los artefactos de producción, Docker y Docker Compose, la contenerización de las tres capas, las variables de entorno y la persistencia de datos, el procedimiento de despliegue en una máquina virtual de Azure con el plan para estudiantes, y la entrega del manual de usuario y del código fuente.",
+            "El informe cubre las pruebas, los artefactos de producción, Docker y Docker Compose, la contenerización de las tres capas, las variables de entorno y la persistencia de datos, el procedimiento de despliegue en un servidor privado virtual (VPS), y la entrega del manual de usuario y del código fuente.",
         ],
         temas=[
             dict(n=1, titulo="Pruebas integrales y preparación de la aplicación", bloques=[
@@ -230,19 +230,18 @@ INFORMES = {
             ]),
             dict(n=6, titulo="Despliegue en un servidor de producción, configuración de dominio y HTTPS", bloques=[
                 ("h2", "Alcance de esta etapa"),
-                ("p", "Este tema documenta el procedimiento completo de publicación. Los contenedores se probaron en un equipo local con Docker Compose y un certificado de prueba; la publicación en el servidor definitivo se realiza siguiendo estos pasos."),
-                ("h2", "Plan de estudiante de Azure"),
-                ("p", "Azure for Students entrega 100 USD de crédito para usar durante doce meses, sin tarjeta de crédito, además de servicios gratuitos como horas de una máquina virtual B1s. La B1s tiene solo 1 GB de memoria, insuficiente para MySQL, Spring Boot y Tomcat juntos, por lo que se recomienda una máquina de 2 a 4 GB pagada con el crédito y apagarla cuando no se use."),
-                ("h2", "1. Crear la máquina virtual"),
+                ("p", "Este tema documenta el procedimiento de publicación en un servidor privado virtual (VPS) con Linux. Los contenedores se probaron en un equipo local y en un VPS de OVHcloud con certificados de Let's Encrypt, donde la web y la API respondieron por HTTPS. El inicio de sesión con Google y Microsoft requiere registrar antes las aplicaciones en cada proveedor."),
+                ("h2", "El servidor"),
+                ("p", "Un VPS es una computadora virtual alquilada que permanece encendida y tiene su propia dirección IP, como un local alquilado para atender al público. MySQL, Spring Boot y Tomcat funcionan juntos con comodidad a partir de 2 GB de memoria; 4 GB dan margen para compilar."),
+                ("h2", "1. Preparar el acceso"),
                 ("ol", [
-                    "En portal.azure.com: Máquinas virtuales > Crear.",
-                    "Imagen: Ubuntu Server LTS; tamaño con al menos 2 GB de RAM.",
-                    "Autenticación con clave SSH; usuario administrador propio.",
-                    "En Redes, permitir los puertos 22 (SSH), 80 (HTTP) y 443 (HTTPS); luego agregar una regla de entrada para el 8443 (API).",
-                    "Reservar una IP pública estática y, en el proveedor del dominio, crear dos registros A que apunten a ella: uno para el frontend (<dominio>) y otro para la API (api.<dominio>).",
+                    "Contratar el VPS con Ubuntu 24.04 o Debian 13. El proveedor envía por correo el usuario y la forma de obtener la contraseña temporal.",
+                    "Ingresar por SSH, cambiar la contraseña temporal y registrar una clave SSH para no volver a escribirla.",
+                    "En el proveedor del dominio, crear dos registros A que apunten a la IP del servidor: uno para el frontend (<dominio>) y otro para la API (api.<dominio>).",
                 ]),
                 ("h2", "2. Preparar el servidor"),
-                ("code", "ssh usuario@<dominio>\nsudo apt update && sudo apt upgrade -y\ncurl -fsSL https://get.docker.com | sudo sh\nsudo usermod -aG docker $USER   # volver a iniciar sesión\nsudo git clone <repositorio> /opt/openaula\ncd /opt/openaula\ncp .env.example .env && nano .env"),
+                ("p", "Desde el equipo de desarrollo se envía el código y, ya en el servidor, un script instala Docker y Docker Compose, crea el archivo .env con claves aleatorias y programa la renovación del certificado:"),
+                ("code", "# En el equipo de desarrollo\nSOLO_COPIAR=1 SERVIDOR=usuario@<ip> ./scripts/actualizar_servidor.sh\n\n# En el servidor\nssh usuario@<ip>\ncd openaula\nsudo ./scripts/preparar_servidor.sh\nnano .env"),
                 ("h2", "3. Registrar las aplicaciones OAuth"),
                 ("ul", [
                     "Google Cloud Console > APIs y servicios > Credenciales > ID de cliente OAuth (aplicación web). URI de redireccionamiento: https://api.<dominio>:8443/login/oauth2/code/google.",
@@ -250,8 +249,8 @@ INFORMES = {
                     "Copiar los identificadores y secretos al archivo .env.",
                 ]),
                 ("h2", "4. HTTPS con Let's Encrypt"),
-                ("p", "Let's Encrypt emite certificados gratuitos válidos por noventa días. El script del proyecto obtiene un solo certificado para los dos nombres (frontend y API), lo copia a la carpeta certs para Tomcat y se programa para renovarse cada mes:"),
-                ("code", fragmento("scripts/certificados.sh", "docker run --rm -p 80:80", "-d \"$DOMINIO_API\"")),
+                ("p", "Let's Encrypt emite certificados gratuitos válidos por noventa días. El script del proyecto obtiene un solo certificado para los dos nombres (frontend y API) y lo copia a la carpeta certs para Tomcat. Una tarea programada lo revisa cada semana y lo renueva cuando está por vencer:"),
+                ("code", fragmento("scripts/certificados.sh", "docker run --rm -p 80:80", "certbot/certbot certonly --standalone")),
                 ("h2", "5. Levantar OpenAula"),
                 ("code", "sudo ./scripts/certificados.sh\ndocker compose up -d --build\ndocker compose ps\n# Abrir https://<dominio> en el navegador"),
                 ("p", "El frontend queda en https://<dominio> y la API en https://api.<dominio>:8443; ambos nombres apuntan a la misma IP, por eso la API usa el puerto 8443. Cada correo listado en ADMIN_EMAILS obtiene el rol de administrador al iniciar sesión."),
@@ -275,7 +274,7 @@ INFORMES = {
             ]),
             dict(n=8, titulo="Entrega de código fuente", bloques=[
                 ("p", "El código fuente se entrega en la carpeta openaula, ordenado por capa y sin secretos. Cualquier persona puede ejecutarlo siguiendo el archivo README.md."),
-                ("code", "openaula/\n├── README.md             Instrucciones de instalación y despliegue\n├── docker-compose.yml    Orquestación de los tres contenedores\n├── .env.example          Variables necesarias, sin valores secretos\n├── .gitignore            Excluye .env, certificados y compilados\n├── database/             Scripts SQL 01 a 04\n├── backend/              Spring Boot (Maven) + Dockerfile + pruebas\n├── frontend/             React (Vite) + Tomcat + Dockerfile\n├── semana03-poo/         Práctica de Java y POO (Maven)\n└── scripts/              Certificados HTTPS"),
+                ("code", "openaula/\n├── README.md             Instrucciones de instalación y despliegue\n├── docker-compose.yml    Orquestación de los tres contenedores\n├── .env.example          Variables necesarias, sin valores secretos\n├── .gitignore            Excluye .env, certificados y compilados\n├── database/             Scripts SQL 01 a 04\n├── backend/              Spring Boot (Maven) + Dockerfile + pruebas\n├── frontend/             React (Vite) + Tomcat + Dockerfile\n├── semana03-poo/         Práctica de Java y POO (Maven)\n└── scripts/              Preparar el servidor, certificados HTTPS y publicación"),
                 ("h2", "Buenas prácticas aplicadas"),
                 ("ul", [
                     "Nombres en español, coherentes con el dominio educativo.",
@@ -290,14 +289,13 @@ INFORMES = {
         conclusiones=[
             "Las pruebas automáticas y la prueba integral por roles confirmaron que la autenticación, los permisos, la validación y la protección contra inyección funcionan antes de publicar.",
             "Docker y Docker Compose no son obligatorios, pero sí recomendables: hacen que OpenAula se instale con un solo comando y funcione igual en cualquier servidor, con la base de datos aislada y los datos protegidos en volúmenes.",
-            "El procedimiento con una máquina virtual de Azure, un dominio propio y certificados de Let's Encrypt deja definido cómo publicar la plataforma con HTTPS y con inicio de sesión de Google y Microsoft.",
+            "El procedimiento con un servidor privado virtual, un dominio propio y certificados de Let's Encrypt deja definido cómo publicar la plataforma con HTTPS y con inicio de sesión de Google y Microsoft.",
         ],
         referencias=[
             "Docker Inc. (s. f.). Docker Compose. Docker Docs. https://docs.docker.com/compose/",
             "Docker Inc. (s. f.). Multi-stage builds. Docker Docs. https://docs.docker.com/build/building/multi-stage/",
             "Internet Security Research Group. (s. f.). Getting started. Let's Encrypt. https://letsencrypt.org/getting-started/",
-            "Microsoft. (s. f.). Azure for Students. https://azure.microsoft.com/en-us/free/students/",
-            "Microsoft. (s. f.). Quickstart: Create a Linux virtual machine in the Azure portal. Microsoft Learn. https://learn.microsoft.com/en-us/azure/virtual-machines/linux/quick-create-portal",
+            "OVHcloud. (s. f.). Getting started with a VPS. https://docs.ovhcloud.com/en/guides/bare-metal-cloud/virtual-private-servers/starting-with-a-vps",
             "Apache Software Foundation. (s. f.). SSL/TLS configuration how-to. Apache Tomcat 11. https://tomcat.apache.org/tomcat-11.0-doc/ssl-howto.html",
             "Spring. (s. f.). Testing. Spring Boot reference documentation. https://docs.spring.io/spring-boot/reference/testing/index.html",
         ],
