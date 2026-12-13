@@ -80,6 +80,27 @@ Las pruebas de integración (`ApiSeguridadTest` y `FuncionesAvanzadasTest`) usan
 
 Para publicar cambios posteriores desde la PC de desarrollo: `SERVIDOR=usuario@<DOMINIO> ./scripts/actualizar_servidor.sh` (sube el código y reconstruye; no toca `.env` ni los certificados del servidor).
 
+## Integración y despliegue continuos (GitHub Actions)
+
+El archivo `.github/workflows/ci-cd.yml` se ejecuta en cada pull request y en cada push a `main`:
+
+1. Pruebas del backend (`mvn -B test`) contra un MySQL 8.4 desechable cargado con los datos de demostración.
+2. Compilación del frontend.
+3. Validación de `docker compose config`.
+4. Solo si todo pasa y es un push a `main`: despliegue por SSH con `scripts/actualizar_servidor.sh`.
+
+Para activar el despliegue, en GitHub crear el environment `produccion` (Settings > Environments) y cargar estos secretos. Mientras falten, el trabajo de despliegue solo muestra una advertencia.
+
+| Secreto | Contenido |
+|---------|-----------|
+| `SSH_HOST` | Dominio o IP de la máquina virtual |
+| `SSH_USUARIO` | Usuario de la VM con permiso para usar Docker y escribir en `/opt/openaula` |
+| `SSH_CLAVE` | Clave privada SSH exclusiva para el despliegue (sin frase de paso) |
+| `SSH_KNOWN_HOSTS` | Salida de `ssh-keyscan <host>`, comprobada contra la huella de la VM |
+| `SSH_PUERTO` | Opcional; 22 por defecto |
+
+Conviene además proteger la rama `main` para que solo acepte pull requests con los controles en verde.
+
 ## Seguridad
 
 - Inicio de sesión delegado en Google y Microsoft (OAuth 2.0); la plataforma no guarda contraseñas.

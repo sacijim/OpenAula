@@ -1,0 +1,101 @@
+name: CI/CD
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Pruebas del backend
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          # Base desechable del propio trabajo de CI: no son claves de ningún servidor.
+          MYSQL_ROOT_PASSWORD: rootci
+          MYSQL_DATABASE: openaula
+          MYSQL_USER: openaula
+          MYSQL_PASSWORD: openaula
+          TZ: America/Lima
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uopenaula -popenaula"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Cargar la base de datos demo
+        env:
+          MYSQL_PWD: rootci
+        run: |
+          for f in database/01_schema.sql database/02_datos_iniciales.sql database/03_datos_demo.sql; do
+            mysql -h 127.0.0.1 -uroot --default-character-set=utf8mb4 openaula < "$f"
+          done
+      - name: mvn test
+        working-directory: backend
+        run: mvn -B test
+
+  frontend:
+    name: Compilación del frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  compose:
+    name: Configuración de Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: docker compose config
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+
+  desplegar:
+    name: Desplegar en producción
+    needs: [backend, frontend, compose]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: produccion
+    concurrency:
+      group: despliegue-produccion
+      cancel-in-progress: false
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USUARIO: ${{ secrets.SSH_USUARIO }}
+      SSH_CLAVE: ${{ secrets.SSH_CLAVE }}
+      SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+      SSH_PUERTO: ${{ secrets.SSH_PUERTO }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Publicar por SSH
+        run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USUARIO" ] || [ -z "$SSH_CLAVE" ] || [ -z "$SSH_KNOWN_HOSTS" ]; then
+            echo "::warning::Faltan secretos SSH en el environment 'produccion': no se desplegó nada."
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_CLAVE" | tr -d '\r' > ~/.ssh/despliegue)
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          SERVIDOR="$SSH_USUARIO@$SSH_HOST" \
+          SSH_OPCIONES="-i $HOME/.ssh/despliegue -p ${SSH_PUERTO:-22} -o BatchMode=yes -o StrictHostKeyChecking=yes" \
+            ./scripts/actualizar_servidor.sh
