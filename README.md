@@ -2,7 +2,7 @@
 
 Plataforma educativa web para gestionar cursos, lecciones, materiales, evaluaciones y matrículas, con inicio de sesión mediante Google y Microsoft para los roles de administrador, instructor y estudiante.
 
-Funciones principales: roles y permisos configurables, cursos con estados, etiquetas, fecha de disponibilidad, portada e instructores colaboradores; secciones y lecciones con texto con formato; materiales; evaluaciones con calificación automática y manual; matrículas y avance; estadísticas por curso; notificaciones; y certificados de finalización verificables públicamente por código.
+Funciones principales: roles y permisos configurables, cursos con estados, etiquetas, fecha de disponibilidad, portada e instructores colaboradores; secciones y lecciones con texto con formato; materiales; evaluaciones con calificación automática y manual; matrículas y avance; estadísticas por curso; notificaciones; y certificados de finalización verificables públicamente por código. Además, un asistente de estudio con IA (el Búho), una racha de días de estudio y un ranking semanal.
 
 Proyecto del curso Taller VIII: Desarrollo de Aplicaciones II, Universidad Peruana Los Andes, 2026.
 
@@ -100,6 +100,14 @@ Para activar el despliegue, en GitHub crear el environment `produccion` (Setting
 | `SSH_PUERTO` | Opcional; 22 por defecto |
 
 Conviene además proteger la rama `main` para que solo acepte pull requests con los controles en verde.
+
+## Búho asistente (opcional)
+
+El botón del búho responde dudas sobre las lecciones con la API de Anthropic. Se activa poniendo `ANTHROPIC_API_KEY` en el `.env` del servidor (el uso se paga: conviene fijar un límite de gasto en la consola). Sin clave, la plataforma funciona igual y el panel avisa que el asistente no está activado.
+
+- `ASISTENTE_MODELO` (por defecto `claude-opus-5-5`) y `ASISTENTE_LIMITE_HORA` (30 preguntas por usuario y hora).
+- Al proveedor se le envía la pregunta, los últimos turnos, el catálogo publicado, el avance del estudiante y la lección abierta si tiene acceso. No se envían nombres, correos ni preguntas o respuestas de evaluaciones.
+- Las instrucciones le piden no resolver tareas ni evaluaciones; es una ayuda, no un control infalible.
 
 ## Seguridad
 

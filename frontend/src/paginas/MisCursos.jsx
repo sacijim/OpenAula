@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { API_URL } from '../api/cliente';
 import { Cargando, Vacio, useConsulta } from '../componentes/Comunes';
+import Constancia from '../componentes/Constancia';
 import { PortadaCurso } from '../componentes/Portada';
 import { Trayecto, colorLinea } from '../componentes/Trayecto';
 import { plural, portadaDe } from '../utilidades';
@@ -34,6 +35,7 @@ export default function MisCursos() {
         <div><h1>Mis cursos</h1><p>Continúa donde te quedaste.</p></div>
         <Link className="boton boton-secundario" to="/catalogo">Explorar catálogo</Link>
       </div>
+      <Constancia />
       {cargando ? <Cargando /> : error ? <Vacio texto={error} /> : datos.length === 0 ? (
         <div className="tarjeta"><Vacio texto="Aún no estás matriculado en ningún curso."><p><Link to="/catalogo">Ver el catálogo</Link></p></Vacio></div>
       ) : (

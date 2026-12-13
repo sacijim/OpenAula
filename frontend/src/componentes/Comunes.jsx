@@ -4,6 +4,14 @@ import { IconoCerrar, IconoVacio } from './Iconos';
 
 /** Ventana emergente reutilizable. */
 export function Modal({ titulo, onCerrar, children, pie, ancho = false }) {
+  const dialogo = useRef(null);
+  // El foco entra a la ventana al abrirla y vuelve a donde estaba al cerrarla.
+  useEffect(() => {
+    const anterior = document.activeElement;
+    if (!dialogo.current.contains(document.activeElement)) dialogo.current.focus();
+    return () => { if (anterior?.isConnected) anterior.focus(); };
+  }, []);
+
   useEffect(() => {
     const tecla = (e) => e.key === 'Escape' && onCerrar();
     window.addEventListener('keydown', tecla);
@@ -12,7 +20,7 @@ export function Modal({ titulo, onCerrar, children, pie, ancho = false }) {
 
   return (
     <div className="fondo-modal" onMouseDown={(e) => e.target === e.currentTarget && onCerrar()}>
-      <div className={`modal ${ancho ? 'ancho' : ''}`} role="dialog" aria-modal="true" aria-label={titulo}>
+      <div className={`modal ${ancho ? 'ancho' : ''}`} role="dialog" aria-modal="true" aria-label={titulo} ref={dialogo} tabIndex={-1}>
         <div className="modal-cabecera">
           <h2>{titulo}</h2>
           <button type="button" className="icono-boton" onClick={onCerrar} aria-label="Cerrar"><IconoCerrar /></button>

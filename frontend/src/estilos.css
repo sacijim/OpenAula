@@ -682,3 +682,22 @@ table.matriz td:first-child, table.matriz th:first-child { text-align: left; }
 .contenido { padding-bottom: 104px; }
 @media print { .buho-boton, .buho-panel { display: none; } }
 
+/* ---------- Racha y ranking ---------- */
+.constancia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 22px; margin-bottom: 24px; align-items: stretch; }
+.constancia > .tarjeta + .tarjeta { margin-top: 0; }
+.racha-valor { margin: 10px 0; }
+.racha-valor strong { font-family: var(--titulos); font-size: 2.6rem; color: var(--tinta); font-variant-numeric: tabular-nums; }
+/* La semana es un tramo de línea: un día, una estación. */
+.racha-semana { display: flex; justify-content: space-between; position: relative; list-style: none; margin: 0 0 12px; padding: 0; max-width: 340px; }
+.racha-semana::before { content: ''; position: absolute; left: 14px; right: 14px; top: 13px; height: 6px; background: var(--panel-fuerte); }
+.racha-semana li { position: relative; width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--borde-fuerte); background: var(--superficie); display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; color: var(--tenue); }
+.racha-semana li.hecho { border-color: var(--primario); background: var(--primario); color: #fff; }
+.racha-semana li.hoy { outline: 2px solid var(--baya); outline-offset: 2px; }
+.ranking { list-style: none; margin: 10px 0 0; padding: 0; }
+.ranking li { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-bottom: 1px solid var(--borde); }
+.ranking li:last-child { border-bottom: 0; }
+.ranking li.yo { background: var(--primario-suave); border-radius: var(--radio); }
+.ranking-puesto { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--primario); display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; color: var(--tinta); flex: none; }
+.ranking-nombre { flex: 1; min-width: 0; font-weight: 600; color: var(--tinta); }
+@media (max-width: 960px) { .constancia { grid-template-columns: minmax(0, 1fr); } }
+
