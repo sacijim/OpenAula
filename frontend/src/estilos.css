@@ -552,7 +552,6 @@ table.matriz td:first-child, table.matriz th:first-child { text-align: left; }
   .solo-movil.icono-boton { display: inline-grid; }
   h1 { font-size: 1.55rem; }
   .rejilla-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  table.datos { min-width: 620px; }
   .portal { grid-template-columns: 1fr; padding: 0 22px; gap: 0; }
   .portal-texto { padding: 28px 0 18px; }
   .portal-dibujo { max-height: 180px; }
@@ -579,8 +578,34 @@ table.matriz td:first-child, table.matriz th:first-child { text-align: left; }
 .separador-texto { display: flex; align-items: center; gap: 10px; margin: 26px 0 12px; font-size: 0.8rem; color: var(--tenue); }
 .separador-texto::before, .separador-texto::after { content: ''; flex: 1; height: 1px; background: var(--borde); }
 
+/* En teléfono y tableta vertical las tablas no se cortan: cada fila es una ficha con el nombre de cada dato. */
+@media (max-width: 860px) {
+  table.datos, table.datos tbody, table.datos tr, table.datos td { display: block; width: 100%; }
+  table.datos thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.datos tr { padding: 10px 0; border-bottom: 1px solid var(--borde-fuerte); }
+  table.datos tr:last-child { border-bottom: 0; }
+  table.datos td { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; padding: 6px 14px; border: 0; text-align: right; }
+  table.datos td[data-titulo]::before { content: attr(data-titulo); font-size: 0.8rem; font-weight: 600; color: var(--tenue); text-align: left; }
+  table.datos td.celda-principal, table.datos td:first-child { display: block; text-align: left; }
+  table.datos td:first-child::before { content: none; }
+  table.datos td.celda-principal::before { margin-right: 10px; }
+  table.datos td.celda-principal > * { text-align: left; }
+}
+
+.chip-boton { min-height: 28px; }
+@media (max-width: 480px) {
+  .migas { font-size: 0; white-space: nowrap; }
+  .migas b { font-size: 0.85rem; }
+}
+
+/* Botones cómodos de tocar en teléfono y tableta. */
+@media (max-width: 960px), (pointer: coarse) {
+  .boton, .pestana, .tema, .chip-boton, .menu-item { min-height: 40px; }
+  .icono-boton { min-width: 40px; min-height: 40px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
 /* =============================================================
@@ -661,7 +686,15 @@ table.matriz td:first-child, table.matriz th:first-child { text-align: left; }
 /* ---------- Búho asistente ---------- */
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .buho-boton { position: fixed; right: 22px; bottom: 22px; width: 60px; height: 60px; padding: 9px; border: 0; border-radius: 50%; background: var(--primario); color: var(--tinta); box-shadow: var(--sombra-alta); cursor: pointer; z-index: 41; }
-.buho-boton svg { width: 100%; height: 100%; }
+.buho-boton svg { width: 100%; height: 100%; animation: buho-flota 3.6s ease-in-out infinite; }
+.buho-boton:hover { background: var(--primario-oscuro); }
+.buho-boton[aria-expanded='true'] svg { animation: none; }
+@keyframes buho-flota {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  30% { transform: translateY(-3px) rotate(-4deg); }
+  60% { transform: translateY(0) rotate(3deg); }
+}
+@media (max-width: 640px) { .buho-boton { right: 14px; bottom: 14px; width: 52px; height: 52px; padding: 8px; } }
 .buho-panel { position: fixed; right: 22px; bottom: 92px; width: min(380px, calc(100vw - 28px)); height: min(540px, calc(100vh - 120px)); display: flex; flex-direction: column; background: var(--superficie); border: 1px solid var(--borde-fuerte); border-radius: var(--radio-grande); box-shadow: var(--sombra-alta); z-index: 41; overflow: hidden; }
 .buho-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; background: var(--panel); }
 .buho-cabecera div { min-width: 0; }

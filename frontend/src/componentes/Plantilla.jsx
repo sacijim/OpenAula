@@ -5,6 +5,7 @@ import { ROLES, iniciales } from '../utilidades';
 import Buho from './Buho';
 import Campana from './Campana';
 import SelectorTema from './SelectorTema';
+import useTablasMoviles from './useTablasMoviles';
 import {
   IconoArriba, IconoCatalogo, IconoCertificado, IconoCerrar, IconoEscudo, IconoEtiqueta, IconoGorro, IconoInicio,
   IconoLibro, IconoMatricula, IconoMenu, IconoSalir, IconoUsuarios, Logo,
@@ -47,6 +48,7 @@ export default function Plantilla() {
   const seccion = pathname.split('/')[1];
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [verArriba, setVerArriba] = useState(false);
+  useTablasMoviles();
 
   // En pantallas pequeñas el menú se cierra al cambiar de página.
   useEffect(() => { setMenuAbierto(false); }, [pathname]);
