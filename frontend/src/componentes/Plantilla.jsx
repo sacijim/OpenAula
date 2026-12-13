@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexto/AuthContext';
 import { ROLES, iniciales } from '../utilidades';
+import Buho from './Buho';
 import Campana from './Campana';
 import SelectorTema from './SelectorTema';
 import {
@@ -115,9 +116,11 @@ export default function Plantilla() {
             </div>
           </div>
         </header>
-        <main className="contenido">
-          <Outlet />
-        </main>
+        <Buho>
+          <main className="contenido">
+            <Outlet />
+          </main>
+        </Buho>
         {verArriba && (
           <button type="button" className="boton-arriba" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                   aria-label="Volver arriba"><IconoArriba /></button>

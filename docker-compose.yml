@@ -48,6 +48,10 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID}
       MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET}
+      # Búho asistente: sin clave queda desactivado.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ASISTENTE_MODELO: ${ASISTENTE_MODELO:-claude-opus-5-5}
+      ASISTENTE_LIMITE_HORA: ${ASISTENTE_LIMITE_HORA:-30}
       SSL_CERTIFICADO: file:/certs/fullchain.pem
       SSL_CLAVE_PRIVADA: file:/certs/privkey.pem
     volumes:

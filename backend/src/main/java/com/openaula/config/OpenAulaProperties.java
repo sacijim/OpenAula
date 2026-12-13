@@ -13,6 +13,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param adminEmails   correos que reciben el rol ADMINISTRADOR al iniciar sesión
  * @param uploadsDir    carpeta donde se guardan los materiales subidos
  * @param maxArchivoMb  tamaño máximo de un material en MB
+ * @param asistente     ajustes del búho (asistente con IA)
  */
 @ConfigurationProperties(prefix = "openaula")
 public record OpenAulaProperties(
@@ -21,7 +22,8 @@ public record OpenAulaProperties(
         int jwtMinutos,
         List<String> adminEmails,
         String uploadsDir,
-        int maxArchivoMb) {
+        int maxArchivoMb,
+        Asistente asistente) {
 
     public OpenAulaProperties {
         adminEmails = adminEmails == null ? List.of()
@@ -32,6 +34,26 @@ public record OpenAulaProperties(
         }
         if (maxArchivoMb <= 0) {
             maxArchivoMb = 25;
+        }
+        if (asistente == null) {
+            asistente = new Asistente(null, null, null, 0);
+        }
+    }
+
+    /**
+     * @param clave      clave de la API de Anthropic; vacía = asistente desactivado
+     * @param modelo     identificador del modelo
+     * @param urlBase    solo para pruebas con un servidor falso
+     * @param limiteHora preguntas por usuario y por hora
+     */
+    public record Asistente(String clave, String modelo, String urlBase, int limiteHora) {
+        public Asistente {
+            clave = clave == null ? "" : clave.strip();
+            modelo = modelo == null || modelo.isBlank() ? "claude-opus-5-5" : modelo.strip();
+            urlBase = urlBase == null ? "" : urlBase.strip();
+            if (limiteHora <= 0) {
+                limiteHora = 30;
+            }
         }
     }
 }

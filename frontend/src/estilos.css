@@ -541,7 +541,7 @@ table.matriz td:first-child, table.matriz th:first-child { text-align: left; }
 }
 
 /* ---------- Botón volver arriba ---------- */
-.boton-arriba { position: fixed; right: 24px; bottom: 24px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--primario); color: #fff; display: grid; place-items: center; cursor: pointer; z-index: 20; }
+.boton-arriba { position: fixed; right: 30px; bottom: 96px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--primario); color: #fff; display: grid; place-items: center; cursor: pointer; z-index: 20; }
 .boton-arriba:hover { background: var(--primario-oscuro); }
 .boton-arriba svg { width: 20px; height: 20px; }
 
@@ -657,4 +657,28 @@ table.matriz td:first-child, table.matriz th:first-child { text-align: left; }
 
 /* Línea del curso sobre la tarjeta. */
 .curso-tarjeta .trayecto { margin: 0 0 2px; }
+
+/* ---------- Búho asistente ---------- */
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.buho-boton { position: fixed; right: 22px; bottom: 22px; width: 60px; height: 60px; padding: 9px; border: 0; border-radius: 50%; background: var(--primario); color: var(--tinta); box-shadow: var(--sombra-alta); cursor: pointer; z-index: 41; }
+.buho-boton svg { width: 100%; height: 100%; }
+.buho-panel { position: fixed; right: 22px; bottom: 92px; width: min(380px, calc(100vw - 28px)); height: min(540px, calc(100vh - 120px)); display: flex; flex-direction: column; background: var(--superficie); border: 1px solid var(--borde-fuerte); border-radius: var(--radio-grande); box-shadow: var(--sombra-alta); z-index: 41; overflow: hidden; }
+.buho-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; background: var(--panel); }
+.buho-cabecera div { min-width: 0; }
+.buho-cabecera strong { display: block; color: var(--tinta); }
+.buho-cabecera span { display: block; font-size: 0.8rem; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.buho-historial { flex: 1; overflow-y: auto; padding: 12px 14px; }
+.buho-sugerencias { display: grid; gap: 8px; justify-items: start; }
+.buho-sugerencias p { margin: 0 0 4px; font-size: 0.92rem; }
+.buho-sugerencias .boton { white-space: normal; text-align: left; }
+.buho-mensaje { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.93rem; padding: 9px 12px; border-radius: var(--radio); margin: 0 0 10px; width: fit-content; max-width: 90%; }
+.buho-mensaje.usuario { margin-left: auto; background: var(--primario-suave); color: var(--tinta); }
+.buho-mensaje.asistente { background: var(--fondo); border: 1px solid var(--borde); }
+.buho-error { margin: 0; padding: 8px 14px; background: var(--peligro-suave); color: var(--peligro); font-size: 0.86rem; }
+.buho-envio { display: flex; gap: 8px; align-items: flex-end; padding: 10px 14px 4px; border-top: 1px solid var(--borde); }
+.buho-envio textarea { min-height: 0; resize: none; }
+.buho-nota { margin: 0; padding: 0 14px 8px; font-size: 0.74rem; color: var(--tenue); }
+/* Deja sitio al final de la página para que el botón no tape la última acción. */
+.contenido { padding-bottom: 104px; }
+@media print { .buho-boton, .buho-panel { display: none; } }
 

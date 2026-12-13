@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, mensajeError } from '../api/cliente';
 import { useAvisos } from '../contexto/AvisosContext';
+import { useBuho } from '../componentes/Buho';
 import { Cargando, Insignia, Vacio, useConsulta } from '../componentes/Comunes';
 import {
   IconoAtras, IconoCheck, IconoDescarga, IconoDocumento, IconoEnlace, IconoExamen, IconoLibro, IconoMegafono,
@@ -27,12 +28,20 @@ async function descargar(material, avisar) {
 
 function VistaLeccion({ leccion, matriculado, onMarcar }) {
   const avisar = useAvisos();
+  const buho = useBuho();
+  // El búho sabe qué lección está abierta mientras esta vista esté en pantalla.
+  useEffect(() => {
+    buho.setLeccion({ id: leccion.id, titulo: leccion.titulo });
+    return () => buho.setLeccion(null);
+  }, [buho, leccion.id, leccion.titulo]);
   const video = urlIncrustable(leccion.urlRecurso);
   const enlace = urlSegura(leccion.urlRecurso);
   return (
     <div className="tarjeta tarjeta-cuerpo">
       <span className="pequeno tenue">{TIPOS_LECCION[leccion.tipo]} · {duracion(leccion.duracionMin)}</span>
       <h1 style={{ margin: '6px 0 12px' }}>{leccion.titulo}</h1>
+      <button type="button" className="boton boton-secundario boton-pequeno" style={{ marginBottom: 12 }}
+              onClick={buho.abrir}>Preguntar al búho</button>
       {leccion.descripcion && <p className="tenue">{leccion.descripcion}</p>}
       {video && <iframe className="video" src={video} title={leccion.titulo} allowFullScreen sandbox="allow-scripts allow-same-origin allow-presentation" />}
       {!video && enlace && (

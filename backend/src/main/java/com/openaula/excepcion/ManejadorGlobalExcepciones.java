@@ -91,6 +91,11 @@ public class ManejadorGlobalExcepciones {
         return respuesta(ex.getEstado(), ex.getMessage(), null);
     }
 
+    @ExceptionHandler(AsistenteException.class)
+    public ResponseEntity<ErrorRespuesta> asistente(AsistenteException ex) {
+        return respuesta(ex.getEstado(), ex.getMessage(), null);
+    }
+
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorRespuesta> rutaInexistente(NoResourceFoundException ex) {
         return respuesta(HttpStatus.NOT_FOUND, "Ruta no encontrada", null);
