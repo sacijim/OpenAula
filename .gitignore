@@ -14,3 +14,6 @@ frontend/dist/
 nbproject/private/
 *.iml
 .vscode/
+
+# Token de Cloudflare para los certificados (solo vive en el servidor)
+cloudflare.ini

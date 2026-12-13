@@ -69,7 +69,7 @@ Las pruebas de integración (`ApiSeguridadTest` y `FuncionesAvanzadasTest`) usan
 
 1. Crear una máquina virtual Ubuntu (por ejemplo en Azure) con los puertos 22, 80, 443 y 8443 abiertos y una IP pública fija.
 2. En el proveedor del dominio, crear dos registros A hacia esa IP: uno para el frontend (`DOMINIO`) y otro para la API (`DOMINIO_API`).
-3. Instalar Docker, copiar el proyecto a `/opt/openaula` y crear `.env` a partir de `.env.example`.
+3. Instalar Docker, copiar el proyecto a una carpeta (por defecto `~/openaula`) y crear `.env` a partir de `.env.example`.
 4. Registrar las URL de retorno `https://<DOMINIO_API>:8443/login/oauth2/code/google` y `https://<DOMINIO_API>:8443/login/oauth2/code/microsoft`.
 5. Obtener el certificado (uno solo para los dos nombres) y levantar los servicios:
    ```bash
@@ -78,7 +78,9 @@ Las pruebas de integración (`ApiSeguridadTest` y `FuncionesAvanzadasTest`) usan
    ```
 6. Frontend: `https://<DOMINIO>` · API: `https://<DOMINIO_API>:8443`
 
-Para publicar cambios posteriores desde la PC de desarrollo: `SERVIDOR=usuario@<DOMINIO> ./scripts/actualizar_servidor.sh` (sube el código y reconstruye; no toca `.env` ni los certificados del servidor).
+**Si el servidor ya usa los puertos 80 y 443** con otra aplicación: en `.env` poner `URL_WEB=https://<DOMINIO>:8444`, `PUERTO_WEB=8444` y `PUERTO_HTTP=127.0.0.1:8085`, abrir los puertos 8444 y 8443, y crear `cloudflare.ini` para validar el certificado por DNS (ver `scripts/certificados.sh`). La aplicación queda en `https://<DOMINIO>:8444`.
+
+Para publicar cambios posteriores desde la PC de desarrollo: `SERVIDOR=usuario@<servidor> ./scripts/actualizar_servidor.sh` (sube el código y reconstruye; no toca `.env` ni los certificados del servidor).
 
 ## Integración y despliegue continuos (GitHub Actions)
 
@@ -94,7 +96,7 @@ Para activar el despliegue, en GitHub crear el environment `produccion` (Setting
 | Secreto | Contenido |
 |---------|-----------|
 | `SSH_HOST` | Dominio o IP de la máquina virtual |
-| `SSH_USUARIO` | Usuario de la VM con permiso para usar Docker y escribir en `/opt/openaula` |
+| `SSH_USUARIO` | Usuario de la VM con permiso para usar Docker y escribir en `~/openaula` |
 | `SSH_CLAVE` | Clave privada SSH exclusiva para el despliegue (sin frase de paso) |
 | `SSH_KNOWN_HOSTS` | Salida de `ssh-keyscan <host>`, comprobada contra la huella de la VM |
 | `SSH_PUERTO` | Opcional; 22 por defecto |
