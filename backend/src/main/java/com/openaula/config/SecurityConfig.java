@@ -73,6 +73,8 @@ public class SecurityConfig {
                         // Públicos: verificar un certificado por su código y ver la portada de un curso.
                         .requestMatchers(HttpMethod.GET, "/api/certificados/verificar/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/cursos/*/portada").permitAll()
+                        // Página de inicio: cursos publicados y su temario, sin contenido de las lecciones.
+                        .requestMatchers(HttpMethod.GET, "/api/publico/**").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(convertidor)));
         cabeceras(http);

@@ -1,6 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexto/AuthContext';
 import { Cargando, Vacio } from './Comunes';
+import Bienvenida from '../paginas/Bienvenida';
 
 /**
  * Protege una ruta: sin sesión envía al login; sin el permiso pedido muestra un aviso.
@@ -18,11 +19,11 @@ export default function RutaProtegida({ permisos, rol, children }) {
   return children;
 }
 
-/** Envía a cada rol a su pantalla inicial. */
+/** Sin sesión muestra la página de inicio; con sesión envía a cada rol a su pantalla inicial. */
 export function Inicio() {
   const { usuario, cargando, tiene, esRol } = useAuth();
   if (cargando) return <Cargando />;
-  if (!usuario) return <Navigate to="/login" replace />;
+  if (!usuario) return <Bienvenida />;
   const gestiona = ['CURSOS_CREAR', 'CURSOS_PUBLICAR', 'REPORTES_VER'].some(tiene);
   const inicio = esRol('ESTUDIANTE') ? '/mis-cursos' : '/catalogo';
   return <Navigate to={gestiona ? '/resumen' : inicio} replace />;

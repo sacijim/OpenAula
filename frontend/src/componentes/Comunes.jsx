@@ -1,6 +1,7 @@
 import { Children, cloneElement, isValidElement, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { api, mensajeError } from '../api/cliente';
-import { IconoCerrar, IconoVacio } from './Iconos';
+import { IconoCerrar } from './Iconos';
+import Buhito from './Mascota';
 
 /** Ventana emergente reutilizable. */
 export function Modal({ titulo, onCerrar, children, pie, ancho = false }) {
@@ -60,7 +61,7 @@ export function Cargando({ texto = 'Cargando…' }) {
 export function Vacio({ texto, children }) {
   return (
     <div className="vacio">
-      <IconoVacio />
+      <Buhito estado="pensando" className="vacio-buho" />
       <div>{texto}</div>
       {children}
     </div>

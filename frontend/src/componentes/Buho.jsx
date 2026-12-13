@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { api, mensajeError } from '../api/cliente';
 import { useAuth } from '../contexto/AuthContext';
 import { IconoCerrar } from './Iconos';
+import Buhito, { sinMovimiento, useEscritura } from './Mascota';
 
 const BuhoContext = createContext(null);
 
@@ -18,18 +19,7 @@ const SUGERENCIAS_LECCION = ['Explícame esta lección con un ejemplo', '¿Cuál
 const MAXIMO_TEXTO = 4000;
 const MAXIMO_TURNOS = 10;
 
-function DibujoBuho() {
-  return (
-    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <path d="M8 6l9 7h14l9-7v24c0 9-7 14-16 14S8 39 8 30z" fill="currentColor" />
-      <circle cx="17" cy="22" r="7" fill="#fff" /><circle cx="31" cy="22" r="7" fill="#fff" />
-      <circle cx="18" cy="23" r="3" fill="#111" /><circle cx="30" cy="23" r="3" fill="#111" />
-      <path d="M21 29h6l-3 6z" fill="var(--sol)" />
-    </svg>
-  );
-}
-
-function Panel({ leccion, onCerrar }) {
+function Panel({ leccion, onCerrar, onActividad }) {
   const esEstudiante = useAuth().esRol('ESTUDIANTE');
   const [activo, setActivo] = useState(null);
   const [mensajes, setMensajes] = useState([]);
@@ -39,6 +29,13 @@ function Panel({ leccion, onCerrar }) {
   const entrada = useRef(null);
   const historial = useRef(null);
   const abierto = leccion !== undefined;
+  // La respuesta más reciente se escribe letra por letra mientras Búho «habla».
+  const [nueva, setNueva] = useState(null);
+  const { escrito, escribiendo } = useEscritura(nueva?.texto);
+
+  useEffect(() => {
+    onActividad(enviando ? 'pensando' : escribiendo ? 'hablando' : null);
+  }, [enviando, escribiendo, onActividad]);
 
   useEffect(() => {
     if (!abierto) return;
@@ -75,7 +72,9 @@ function Panel({ leccion, onCerrar }) {
         mensajes: conversacion.slice(-MAXIMO_TURNOS).map((m) => ({ rol: m.rol, texto: m.texto.slice(0, MAXIMO_TEXTO) })),
         leccionId: leccion?.id ?? null,
       }, { timeout: 90000 });
-      setMensajes([...conversacion, { rol: 'asistente', texto: data.respuesta }]);
+      const respuesta = { rol: 'asistente', texto: data.respuesta };
+      setMensajes([...conversacion, respuesta]);
+      setNueva(respuesta);
     } catch (err) {
       // La pregunta vuelve a la caja para reintentar sin escribirla otra vez.
       setMensajes(mensajes);
@@ -111,10 +110,10 @@ function Panel({ leccion, onCerrar }) {
         )}
         {mensajes.map((m, i) => (
           <p key={i} className={`buho-mensaje ${m.rol}`}>
-            <span className="solo-lector">{m.rol === 'usuario' ? 'Tú: ' : 'Búho: '}</span>{m.texto}
+            <span className="solo-lector">{m.rol === 'usuario' ? 'Tú: ' : 'Búho: '}</span>{m === nueva ? escrito : m.texto}
           </p>
         ))}
-        {enviando && <p className="buho-mensaje asistente tenue">Pensando…</p>}
+        {enviando && <p className="buho-mensaje asistente tenue">Búho está pensando…</p>}
       </div>
       {error && <p className="buho-error" role="alert">{error}</p>}
       <form className="buho-envio" onSubmit={(e) => { e.preventDefault(); enviar(borrador); }}>
@@ -128,39 +127,73 @@ function Panel({ leccion, onCerrar }) {
   );
 }
 
-/** Botón flotante y panel del asistente. No aparece mientras se rinde una evaluación. */
+/** Cada cuánto, como mínimo, Búho da un saltito mientras espera (milisegundos). */
+const PAUSA_SALTO = 25000;
+
+/**
+ * Búho flotante y panel del asistente. Al abrirlo, Búho trepa por el borde del panel y se queda arriba;
+ * piensa mientras espera la respuesta y «habla» mientras la escribe. No aparece mientras se rinde una evaluación.
+ */
 export default function Buho({ children }) {
   const { pathname } = useLocation();
   const rindiendo = /^\/evaluaciones\/[^/]+\/rendir/.test(pathname);
   const [abierto, setAbierto] = useState(false);
   const [leccion, setLeccion] = useState(null);
+  const [trepando, setTrepando] = useState(false);
+  const [actividad, setActividad] = useState(null);
+  const [gesto, setGesto] = useState(null);
   const boton = useRef(null);
   // El elemento desde el que se abrió, para devolverle el foco al cerrar.
   const origen = useRef(null);
 
-  const abrir = useCallback(() => {
-    origen.current = document.activeElement;
-    setAbierto(true);
+  const mover = useCallback((valor) => {
+    setAbierto(valor);
+    if (!sinMovimiento()) setTrepando(true);
   }, []);
 
+  const abrir = useCallback(() => {
+    origen.current = document.activeElement;
+    mover(true);
+  }, [mover]);
+
   const cerrar = useCallback(() => {
-    setAbierto(false);
+    mover(false);
     const destino = origen.current?.isConnected ? origen.current : boton.current;
     destino?.focus();
-  }, []);
+  }, [mover]);
+
+  useEffect(() => {
+    if (!trepando) return undefined;
+    const t = setTimeout(() => setTrepando(false), 900);
+    return () => clearTimeout(t);
+  }, [trepando, abierto]);
+
+  // Mientras espera abajo, de vez en cuando da un saltito.
+  useEffect(() => {
+    if (abierto || sinMovimiento()) return undefined;
+    const t = setTimeout(() => {
+      setGesto('saltando');
+      setTimeout(() => setGesto(null), 720);
+    }, PAUSA_SALTO + Math.random() * PAUSA_SALTO);
+    return () => clearTimeout(t);
+  }, [abierto, gesto]);
 
   useEffect(() => { if (rindiendo) setAbierto(false); }, [rindiendo]);
 
   const valor = useMemo(() => ({ abrir, setLeccion }), [abrir]);
+  const estado = trepando ? 'trepando' : abierto ? (actividad ?? 'quieto') : (gesto ?? 'quieto');
 
   return (
     <BuhoContext.Provider value={valor}>
       {children}
       {!rindiendo && <>
-        <Panel leccion={abierto ? leccion : undefined} onCerrar={cerrar} />
-        <button ref={boton} type="button" className="buho-boton" onClick={() => (abierto ? cerrar() : abrir())}
+        <Panel leccion={abierto ? leccion : undefined} onCerrar={cerrar} onActividad={setActividad} />
+        <button ref={boton} type="button" className={`buho-boton ${abierto ? 'encima' : ''}`}
+                onClick={() => (abierto ? cerrar() : abrir())}
+                onMouseEnter={() => !abierto && !gesto && setGesto('saludando')}
+                onMouseLeave={() => gesto === 'saludando' && setGesto(null)}
                 aria-expanded={abierto} aria-controls="buho-panel" aria-label="Búho, asistente de estudio">
-          <DibujoBuho />
+          <Buhito estado={estado} mirar />
         </button>
       </>}
     </BuhoContext.Provider>

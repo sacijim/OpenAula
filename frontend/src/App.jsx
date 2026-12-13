@@ -23,6 +23,7 @@ import ResultadoIntento from './paginas/ResultadoIntento';
 import Certificados from './paginas/Certificados';
 import MisCertificados from './paginas/MisCertificados';
 import Verificar from './paginas/Verificar';
+import CursoPublico from './paginas/CursoPublico';
 
 const GESTION_CURSOS = ['CURSOS_CREAR', 'CURSOS_PUBLICAR'];
 
@@ -39,6 +40,8 @@ export default function App() {
             <Route path="/verificar" element={<Verificar />} />
             <Route path="/verificar/:codigo" element={<Verificar />} />
             <Route path="/" element={<Inicio />} />
+            {/* Pública: temario de un curso publicado, antes de crear la cuenta. */}
+            <Route path="/explorar/:id" element={<CursoPublico />} />
             <Route element={<RutaProtegida><Plantilla /></RutaProtegida>}>
               <Route path="/resumen" element={<RutaProtegida permisos={[...GESTION_CURSOS, 'REPORTES_VER']}><Resumen /></RutaProtegida>} />
               <Route path="/personas/roles" element={<RutaProtegida permisos={['CONFIGURACION_GESTIONAR']}><Roles /></RutaProtegida>} />

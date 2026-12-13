@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { API_URL } from '../api/cliente';
 import { Cargando, Vacio, useConsulta } from '../componentes/Comunes';
 import { IconoCerrar, IconoEstrella, IconoReloj, IconoUsuarios } from '../componentes/Iconos';
-import { EscenaEstudio, PortadaCurso } from '../componentes/Portada';
+import { PortadaCurso } from '../componentes/Portada';
+import { EscenaBuho } from '../componentes/Mascota';
 import { Trayecto, colorLinea } from '../componentes/Trayecto';
 import { NIVELES, duracion, fechaCorta, portadaDe } from '../utilidades';
 
@@ -50,6 +51,11 @@ export function TarjetaCurso({ curso, pie, destino, onEtiqueta, conLinea = true 
   );
 }
 
+const FRASES_CATALOGO = [
+  'Filtra por categoría o toca una etiqueta para ver cursos parecidos.',
+  'Antes de matricularte, revisa el temario en la ficha del curso.',
+];
+
 export default function Catalogo() {
   const [texto, setTexto] = useState('');
   const [categoriaId, setCategoriaId] = useState('');
@@ -66,7 +72,7 @@ export default function Catalogo() {
           <h1>¿Qué quieres aprender hoy?</h1>
           <input type="search" placeholder="Buscar cursos" aria-label="Buscar cursos" value={texto} onChange={(e) => setTexto(e.target.value)} />
         </div>
-        <EscenaEstudio className="portal-dibujo" />
+        <EscenaBuho frases={FRASES_CATALOGO} trepar={false} className="portal-dibujo" />
       </section>
       <div className="temas" role="group" aria-label="Categoría">
         {[{ id: '', nombre: 'Todos' }, ...(categorias.datos ?? [])].map((c) => (

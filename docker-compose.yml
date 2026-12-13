@@ -25,6 +25,8 @@ services:
       # Solo la primera vez: crea las tablas y carga roles, permisos y categorías.
       - ./database/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
       - ./database/02_datos_iniciales.sql:/docker-entrypoint-initdb.d/02_datos_iniciales.sql:ro
+      # Un curso completo y publicado para que la página de inicio no empiece vacía.
+      - ./database/05_curso_completo.sql:/docker-entrypoint-initdb.d/05_curso_completo.sql:ro
     # Sin "ports": MySQL no queda expuesto a Internet, solo el backend lo alcanza por la red interna.
     healthcheck:
       # Por TCP (127.0.0.1): durante la primera carga MySQL aún no acepta conexiones de red.

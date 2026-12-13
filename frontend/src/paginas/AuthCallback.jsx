@@ -2,6 +2,14 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexto/AuthContext';
 import { Cargando } from '../componentes/Comunes';
+import { CLAVE_DESTINO } from './CursoPublico';
+
+/** Vuelve al curso que la persona miraba antes de entrar; solo rutas internas de la aplicación. */
+function destino() {
+  let guardado = null;
+  try { guardado = sessionStorage.getItem(CLAVE_DESTINO); sessionStorage.removeItem(CLAVE_DESTINO); } catch { /* sin almacenamiento */ }
+  return guardado && /^\/catalogo\/\d+$/.test(guardado) ? guardado : '/';
+}
 
 /**
  * Página a la que vuelve el usuario después de Google o Microsoft.
@@ -21,7 +29,7 @@ export default function AuthCallback() {
       navegar('/login?error=proveedor', { replace: true });
       return;
     }
-    iniciarConToken(jwt).then(() => navegar('/', { replace: true }));
+    iniciarConToken(jwt).then(() => navegar(destino(), { replace: true }));
   }, [iniciarConToken, navegar]);
 
   return <Cargando texto="Iniciando sesión…" />;

@@ -1,8 +1,14 @@
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { API_URL, urlLogin } from '../api/cliente';
 import { useAuth } from '../contexto/AuthContext';
-import { EscenaEstudio } from '../componentes/Portada';
+import { EscenaBuho } from '../componentes/Mascota';
 import { IconoCertificado, IconoGoogle, IconoMicrosoft, Logo } from '../componentes/Iconos';
+
+const FRASES = [
+  '¡Hola! Entra con Google o Microsoft y empezamos.',
+  'La primera vez tu cuenta se crea como estudiante.',
+  'Tu avance se guarda solo: retomas donde te quedaste.',
+];
 
 const ERRORES = {
   cuenta_inactiva: 'Tu cuenta está desactivada. Comunícate con el administrador.',
@@ -42,15 +48,15 @@ export default function Login() {
   return (
     <div className="acceso">
       <section className="acceso-arte">
-        <div className="marca">
+        <Link to="/" className="marca" aria-label="OpenAula, volver al inicio">
           <Logo className="marca-logo" />
           <div className="marca-nombre">Open<span>Aula</span></div>
-        </div>
+        </Link>
         <div>
           <h1>Aprende, enseña y gestiona cursos en un solo lugar.</h1>
           <p>Plataforma educativa para administrar cursos, lecciones, evaluaciones y el avance de cada estudiante.</p>
         </div>
-        <EscenaEstudio className="acceso-dibujo" />
+        <EscenaBuho frases={FRASES} className="acceso-dibujo" />
         <small style={{ opacity: 0.7 }}>© {new Date().getFullYear()} OpenAula</small>
       </section>
 

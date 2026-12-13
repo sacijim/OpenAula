@@ -10,6 +10,7 @@ import { urlSegura } from '../utilidades';
  *   # Título          ## Subtítulo        > Nota destacada
  *   - viñeta          1. paso numerado
  *   **negrita**       *cursiva*           `código`        [texto](https://enlace)
+ *   Varias líneas seguidas que son solo `código` forman un bloque de código (`` deja una línea vacía).
  */
 
 const EN_LINEA = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;
@@ -44,6 +45,7 @@ function bloques(texto) {
     if ((m = /^(#{1,2})\s+(.*)$/.exec(t))) { cerrar(); resultado.push({ tipo: m[1].length === 1 ? 'h3' : 'h4', lineas: [m[2]] }); continue; }
     if ((m = /^\s*[-*]\s+(.*)$/.exec(t))) { if (actual?.tipo !== 'ul') { cerrar(); actual = { tipo: 'ul', lineas: [] }; } actual.lineas.push(m[1]); continue; }
     if ((m = /^\s*\d+[.)]\s+(.*)$/.exec(t))) { if (actual?.tipo !== 'ol') { cerrar(); actual = { tipo: 'ol', lineas: [] }; } actual.lineas.push(m[1]); continue; }
+    if ((m = /^`([^`]*)`$/.exec(t))) { if (actual?.tipo !== 'codigo') { cerrar(); actual = { tipo: 'codigo', lineas: [] }; } actual.lineas.push(m[1]); continue; }
     if ((m = /^>\s?(.*)$/.exec(t))) { if (actual?.tipo !== 'cita') { cerrar(); actual = { tipo: 'cita', lineas: [] }; } actual.lineas.push(m[1]); continue; }
     if (actual?.tipo !== 'p') { cerrar(); actual = { tipo: 'p', lineas: [] }; }
     actual.lineas.push(t);
@@ -67,6 +69,10 @@ export function TextoConFormato({ texto, className = '' }) {
           case 'ul': return <ul key={i}>{b.lineas.map((l, j) => <li key={j}>{enLinea(l, `${i}-${j}`)}</li>)}</ul>;
           case 'ol': return <ol key={i}>{b.lineas.map((l, j) => <li key={j}>{enLinea(l, `${i}-${j}`)}</li>)}</ol>;
           case 'cita': return <blockquote key={i}>{conSaltos(b.lineas)}</blockquote>;
+          // Una sola línea de código queda en su párrafo; dos o más forman un bloque.
+          case 'codigo': return b.lineas.length > 1
+            ? <pre key={i} className="codigo"><code>{b.lineas.join('\n')}</code></pre>
+            : <p key={i}><code>{b.lineas[0]}</code></p>;
           default: return <p key={i}>{conSaltos(b.lineas)}</p>;
         }
       })}
@@ -134,7 +140,7 @@ export function EditorFormato({ valor, onCambio, maxLength = 20000, filas = 8, i
         ? <div className="editor-vista">{valor ? <TextoConFormato texto={valor} /> : <span className="tenue">Nada que mostrar todavía.</span>}</div>
         : <textarea id={id} ref={area} rows={amplio ? 20 : filas} maxLength={maxLength} value={valor}
                     onChange={(e) => onCambio(e.target.value)} />}
-      <span className="ayuda">**negrita**, *cursiva*, ## subtítulo, - viñeta, 1. lista, &gt; nota, [texto](https://…). No se admite HTML.</span>
+      <span className="ayuda">**negrita**, *cursiva*, ## subtítulo, - viñeta, 1. lista, &gt; nota, [texto](https://…); líneas seguidas de `código` forman un bloque. No se admite HTML.</span>
     </div>
   );
 }
