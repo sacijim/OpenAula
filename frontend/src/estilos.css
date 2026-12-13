@@ -620,7 +620,7 @@ table.matriz td:first-child, table.matriz th:first-child { text-align: left; }
   border-radius: 50%; border: 2px solid var(--menu-tenue); background: var(--menu); z-index: 1;
 }
 [data-diseno='plano'] .lateral nav .menu-item::after {
-  content: ''; position: absolute; left: 17px; top: -2px; bottom: -2px; width: 4px; background: var(--menu-sobre);
+  content: ''; position: absolute; left: 17px; top: -2px; bottom: -2px; width: 4px; background: var(--menu-tenue); opacity: 0.45;
 }
 [data-diseno='plano'] .lateral nav .menu-grupo + .menu-item::after { top: 50%; }
 [data-diseno='plano'] .lateral nav .menu-item:last-child::after { bottom: 50%; }

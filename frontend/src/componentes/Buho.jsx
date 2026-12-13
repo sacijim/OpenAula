@@ -47,6 +47,14 @@ function Panel({ leccion, onCerrar }) {
     }
   }, [abierto, activo]);
 
+  // Escape cierra aunque el foco haya quedado fuera del panel.
+  useEffect(() => {
+    if (!abierto) return undefined;
+    const tecla = (e) => e.key === 'Escape' && onCerrar();
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  }, [abierto, onCerrar]);
+
   useEffect(() => {
     if (historial.current) historial.current.scrollTop = historial.current.scrollHeight;
   }, [mensajes, enviando, abierto]);
@@ -80,8 +88,7 @@ function Panel({ leccion, onCerrar }) {
   if (!abierto) return null;
 
   return (
-    <section id="buho-panel" className="buho-panel" role="dialog" aria-label="Búho, asistente de estudio"
-             onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onCerrar(); } }}>
+    <section id="buho-panel" className="buho-panel" role="dialog" aria-label="Búho, asistente de estudio">
       <header className="buho-cabecera">
         <div>
           <strong>Búho asistente</strong>
@@ -108,7 +115,7 @@ function Panel({ leccion, onCerrar }) {
       </div>
       {error && <p className="buho-error" role="alert">{error}</p>}
       <form className="buho-envio" onSubmit={(e) => { e.preventDefault(); enviar(borrador); }}>
-        <textarea ref={entrada} rows={2} maxLength={MAXIMO_TEXTO} value={borrador} disabled={activo === false}
+        <textarea ref={entrada} rows={2} maxLength={MAXIMO_TEXTO} value={borrador} readOnly={activo === false}
                   aria-label="Tu pregunta" placeholder="Escribe tu pregunta" onChange={(e) => setBorrador(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(borrador); } }} />
         <button type="submit" className="boton" disabled={!activo || enviando || !borrador.trim()}>Enviar</button>
