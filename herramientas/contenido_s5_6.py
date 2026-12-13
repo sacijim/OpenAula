@@ -35,7 +35,7 @@ INFORMES = {
                 ("p", "Un componente es una función cuyo nombre empieza con mayúscula y que devuelve JSX, una sintaxis parecida a HTML escrita dentro de JavaScript. En JSX se usa className en lugar de class y las expresiones se escriben entre llaves."),
                 ("h2", "Props"),
                 ("p", "Las props son los datos que un componente padre entrega a su hijo, como la información impresa en una credencial. La tarjeta de curso recibe el curso, el contenido del pie y la ruta de destino, y se reutiliza en el catálogo y en Mis cursos:"),
-                ("code", fragmento(FE + "paginas/Catalogo.jsx", "export function TarjetaCurso({ curso, pie, destino, onEtiqueta }) {", "      <div className=\"curso-portada\">")+"\n      ..."),
+                ("code", fragmento(FE + "paginas/Catalogo.jsx", "export function TarjetaCurso({ curso, pie, destino, onEtiqueta, conLinea = true }) {", "      <div className=\"curso-portada\">")+"\n      ..."),
                 ("h2", "Estado y efectos"),
                 ("p", "El estado guarda información que cambia mientras el usuario usa la pantalla; al modificarlo con su función set, React vuelve a dibujar el componente. El hook useEffect ejecuta código después de dibujar, por ejemplo para cargar datos de la API. Para no repetir esa lógica en cada pantalla se creó el hook useConsulta. Cada pedido lleva un número de turno: si se busca rápido y una respuesta llega tarde, se descarta para no reemplazar a la más reciente."),
                 ("code", fragmento(FE + "componentes/Comunes.jsx", "export function useConsulta(ruta, params) {", "  return { ...estado, recargar };") + "\n}"),
