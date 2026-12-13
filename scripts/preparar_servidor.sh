@@ -18,7 +18,7 @@ cd "$(dirname "$0")/.."
 
 [ "$(id -u)" -eq 0 ] || { echo "Ejecútalo con sudo." >&2; exit 1; }
 USUARIO="${SUDO_USER:-root}"
-DOMINIO="${DOMINIO:-cieker.xyz}"
+DOMINIO="${DOMINIO:-openaula.cieker.xyz}"
 DOMINIO_API="${DOMINIO_API:-api.$DOMINIO}"
 
 echo "== Paquetes"
