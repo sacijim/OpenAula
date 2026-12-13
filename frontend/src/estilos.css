@@ -1,8 +1,68 @@
 /* =============================================================
    OpenAula - hoja de estilos única
    ============================================================= */
-/* Dos diseños con los mismos nombres de color; cambiar de diseño es cambiar de juego de valores. */
-:root, [data-tema='bosque'] {
+/* La forma (plano técnico + mapa de metro) va en [data-diseno='plano']; aquí solo cambian los colores. */
+:root, [data-tema='plano'] {
+  --primario: #17508f;
+  --primario-oscuro: #0f3b6d;
+  --primario-claro: #2a6cb4;
+  --primario-suave: #dbe8f7;
+  --sol: #f2b632;
+  --sol-fuerte: #dea019;
+  --sol-suave: #fcefcc;
+  --baya: #a33d1f;
+  --agua: #0e6470;
+  --agua-suave: #d7edf0;
+  --acento: #1d6b45;
+  --acento-oscuro: #145234;
+  --acento-suave: #dcefe2;
+  --tinta: #0d2547;
+  --texto: #2f4361;
+  --tenue: #50627d;
+  --borde: #c9d8ea;
+  --borde-fuerte: #9db6d3;
+  --fondo: #f4f8fd;
+  --panel: #e3edf9;
+  --panel-fuerte: #d1e0f3;
+  --portal: #cfe0f5;
+  --superficie: #ffffff;
+  --peligro: #a82a1f;
+  --peligro-suave: #f9e1dd;
+  --aviso: #76530a;
+  --aviso-suave: #fcefcc;
+  --sombra-rgb: 13, 37, 71;
+  --velo: rgba(9, 25, 49, 0.55);
+  --menu: #0d2547;
+  --menu-texto: #e6eefb;
+  --menu-tenue: #9fb6d8;
+  --menu-sobre: #183663;
+  --menu-activo: #f2b632;
+  --menu-activo-texto: #0d2547;
+  --menu-marca: #f2b632;
+  --d-tinta: #0d2547;
+  --d-crema: #f4f8fd;
+  --d-coral: #d4552b;
+  --d-coral-claro: #f0896a;
+  --d-coral-oscuro: #a33d1f;
+  --d-sol: #f2b632;
+  --d-mar: #17508f;
+  --d-mar-claro: #86b3e3;
+  --d-baya: #6b3f86;
+  --d-hoja: #2f855a;
+  --d-hoja-claro: #8cc7a1;
+  --d-linea: #9db6d3;
+  --d-linea-claro: #dbe8f7;
+  --d-vidrio: #cfe6ee;
+  --p1: #17508f; --p1-forma: #f2b632;
+  --p2: #f2b632; --p2-forma: #d4552b;
+  --p3: #0e6470; --p3-forma: #3a97a3;
+  --p4: #6b3f86; --p4-forma: #9a6fb5;
+  --p5: #d4552b; --p5-forma: #f0896a;
+  --p6: #2f855a; --p6-forma: #8cc7a1;
+  --reticula: rgba(23, 80, 143, 0.09);
+  --l1: #17508f; --l2: #c44a22; --l3: #0e6470; --l4: #6b3f86; --l5: #8a6200; --l6: #1d6b45;
+}
+[data-tema='bosque'] {
   --primario: #1f5a44;
   --primario-oscuro: #164433;
   --primario-claro: #2f7459;
@@ -65,70 +125,8 @@
   --p5-forma: #bd6b37;
   --p6: #4f8048;
   --p6-forma: #9dba6f;
-}
-[data-tema='atardecer'] {
-  --primario: #c93a22;
-  --primario-oscuro: #a52c17;
-  --primario-claro: #e8563b;
-  --primario-suave: #ffe4d8;
-  --sol: #ffb72b;
-  --sol-fuerte: #f7a90f;
-  --sol-suave: #ffefc9;
-  --baya: #7b2d5b;
-  --agua: #0f6b6d;
-  --agua-suave: #d8efeb;
-  --acento: #25713f;
-  --acento-oscuro: #1b5a31;
-  --acento-suave: #def1dd;
-  --tinta: #3b1526;
-  --texto: #573b44;
-  --tenue: #7a5d66;
-  --borde: #f0dccb;
-  --borde-fuerte: #e5c9b6;
-  --fondo: #fff9f1;
-  --panel: #ffeddc;
-  --panel-fuerte: #ffdfc6;
-  --portal: #ffd9b8;
-  --superficie: #ffffff;
-  --peligro: #b3211e;
-  --peligro-suave: #fde3e0;
-  --aviso: #855200;
-  --aviso-suave: #ffefc9;
-  --sombra-rgb: 91, 40, 20;
-  --velo: rgba(59, 21, 38, 0.5);
-  --menu: #ffeddc;
-  --menu-texto: #3b1526;
-  --menu-tenue: #7a5d66;
-  --menu-sobre: #ffdfc6;
-  --menu-activo: #c93a22;
-  --menu-activo-texto: #ffffff;
-  --menu-marca: #c93a22;
-  --d-tinta: #3b1526;
-  --d-crema: #fff6ea;
-  --d-coral: #f2603f;
-  --d-coral-claro: #ff8a5c;
-  --d-coral-oscuro: #c93a22;
-  --d-sol: #ffb72b;
-  --d-mar: #12797b;
-  --d-mar-claro: #5fc3b8;
-  --d-baya: #7b2d5b;
-  --d-hoja: #3f8f5a;
-  --d-hoja-claro: #8cc26b;
-  --d-linea: #e0b9a6;
-  --d-linea-claro: #f3dccb;
-  --d-vidrio: #bfe6df;
-  --p1: #f2603f;
-  --p1-forma: #ffb72b;
-  --p2: #ffb72b;
-  --p2-forma: #ff8a5c;
-  --p3: #12797b;
-  --p3-forma: #2fa39b;
-  --p4: #7b2d5b;
-  --p4-forma: #a8487a;
-  --p5: #ffa78d;
-  --p5-forma: #f2603f;
-  --p6: #3f8f5a;
-  --p6-forma: #8cc26b;
+  --reticula: rgba(31, 90, 68, 0.09);
+  --l1: #1f5a44; --l2: #b4571f; --l3: #2c6270; --l4: #7a3b3f; --l5: #8a6510; --l6: #4a6f22;
 }
 :root {
   --radio: 12px;
@@ -584,3 +582,79 @@ table.matriz td:first-child, table.matriz th:first-child { text-align: left; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+/* =============================================================
+   Forma «Plano y metro»: papel cuadriculado, rótulos y cotas de
+   plano técnico; cada curso es una línea y cada lección, una estación.
+   No escribir colores fijos aquí: salen de [data-tema].
+   ============================================================= */
+[data-diseno='plano'] { --radio: 6px; --radio-grande: 8px; --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace; }
+[data-diseno='plano'] body {
+  background-image: linear-gradient(var(--reticula) 1px, transparent 1px), linear-gradient(90deg, var(--reticula) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+[data-diseno='plano'] .tarjeta,
+[data-diseno='plano'] .seccion-bloque,
+[data-diseno='plano'] .pregunta { border: 1px solid var(--borde-fuerte); box-shadow: none; }
+[data-diseno='plano'] .curso-tarjeta:hover { box-shadow: 6px 6px 0 var(--panel-fuerte); transform: translate(-2px, -2px); }
+[data-diseno='plano'] .portal, [data-diseno='plano'] .ficha { border-radius: var(--radio-grande); border: 1px solid var(--borde-fuerte); }
+[data-diseno='plano'] .tema, [data-diseno='plano'] .insignia, [data-diseno='plano'] .chip { border-radius: 4px; }
+[data-diseno='plano'] .pestanas { border-radius: var(--radio-grande); }
+[data-diseno='plano'] .pestana { border-radius: 4px; }
+[data-diseno='plano'] .modal { border-radius: var(--radio-grande); }
+[data-diseno='plano'] .migas,
+[data-diseno='plano'] .curso-categoria,
+[data-diseno='plano'] .menu-grupo,
+[data-diseno='plano'] table.datos th { font-family: var(--mono); letter-spacing: 0.02em; }
+/* Cota: la medida que un plano dibuja bajo el título. */
+[data-diseno='plano'] .encabezado h1::after {
+  content: ''; display: block; height: 9px; margin-top: 8px; width: 100%; min-width: 120px;
+  border-left: 2px solid var(--borde-fuerte); border-right: 2px solid var(--borde-fuerte);
+  background: linear-gradient(var(--borde-fuerte), var(--borde-fuerte)) center / 100% 1px no-repeat;
+}
+
+/* Menú lateral como línea: cada opción es una estación. */
+[data-diseno='plano'] .lateral nav .menu-item { position: relative; padding-left: 36px; }
+[data-diseno='plano'] .lateral nav .menu-item::before {
+  content: ''; position: absolute; left: 13px; top: 50%; width: 9px; height: 9px; margin-top: -6px;
+  border-radius: 50%; border: 2px solid var(--menu-tenue); background: var(--menu); z-index: 1;
+}
+[data-diseno='plano'] .lateral nav .menu-item::after {
+  content: ''; position: absolute; left: 17px; top: -2px; bottom: -2px; width: 4px; background: var(--menu-sobre);
+}
+[data-diseno='plano'] .lateral nav .menu-grupo + .menu-item::after { top: 50%; }
+[data-diseno='plano'] .lateral nav .menu-item:last-child::after { bottom: 50%; }
+[data-diseno='plano'] .lateral nav .menu-item.activo { box-shadow: none; }
+[data-diseno='plano'] .lateral nav .menu-item.activo::before { border-color: var(--menu-activo-texto); background: var(--menu-activo-texto); }
+[data-diseno='plano'] .lateral nav .menu-item.activo::after { display: none; }
+
+/* Trayecto: avance como tramo recorrido de la línea, con una estación por lección. */
+.trayecto { position: relative; height: 16px; margin: 6px 0; --linea: var(--primario); }
+.trayecto::before, .trayecto-recorrido { content: ''; position: absolute; left: 6px; top: 5px; height: 6px; border-radius: 3px; }
+.trayecto::before { right: 6px; background: var(--panel-fuerte); }
+.trayecto-recorrido { background: var(--linea); transition: width 0.4s ease; max-width: calc(100% - 12px); }
+.estacion { position: absolute; top: 2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--superficie); border: 3px solid var(--borde-fuerte); }
+.estacion.pasada { border-color: var(--linea); }
+.trayecto-linea::before { background: var(--linea); }
+.trayecto-linea .estacion { border-color: var(--linea); }
+[data-diseno='plano'] .barra-progreso { border-radius: 3px; height: 6px; }
+[data-diseno='plano'] .barra-progreso div { border-radius: 3px; }
+
+/* Índice del aula: la línea del curso, de arriba abajo. */
+.aula-indice { --linea: var(--primario); }
+[data-diseno='plano'] .aula-leccion { position: relative; }
+[data-diseno='plano'] .aula-leccion::before, [data-diseno='plano'] .aula-leccion::after {
+  content: ''; position: absolute; left: 21px; width: 6px; height: 50%; background: var(--panel-fuerte);
+}
+[data-diseno='plano'] .aula-leccion::before { top: 0; }
+[data-diseno='plano'] .aula-leccion::after { bottom: 0; }
+[data-diseno='plano'] .aula-seccion + .aula-leccion::before, [data-diseno='plano'] .aula-leccion:last-child::after { display: none; }
+[data-diseno='plano'] .aula-leccion.hecha::before, [data-diseno='plano'] .aula-leccion.hecha::after { background: var(--linea); }
+[data-diseno='plano'] .aula-leccion .marca-hecho { position: relative; z-index: 1; border-width: 3px; border-color: var(--linea); background: var(--superficie); }
+[data-diseno='plano'] .aula-leccion .marca-hecho.si { background: var(--linea); border-color: var(--linea); color: var(--superficie); }
+[data-diseno='plano'] .aula-leccion.actual .marca-hecho:not(.si) { border-width: 7px; }
+.estas-aqui { margin-left: auto; flex: none; font-family: var(--mono, monospace); font-size: 0.75rem; color: var(--baya); }
+
+/* Línea del curso sobre la tarjeta. */
+.curso-tarjeta .trayecto { margin: 0 0 2px; }
+

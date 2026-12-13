@@ -59,7 +59,8 @@ public class ContenidoService {
         int progreso = total == 0 ? 0 : Math.round(completadas.size() * 100f / total);
         return new ContenidoDto.CursoContenido(curso.getId(), curso.getTitulo(), curso.getEstado().name(),
                 curso.getInstructor().getNombre(), acceso.puedeGestionar(u, curso), matricula != null,
-                Math.min(progreso, 100), lista, curso.getDisponibleHasta(), curso.finalizado());
+                Math.min(progreso, 100), lista, curso.getDisponibleHasta(), curso.finalizado(),
+                curso.getCategoria().getId());
     }
 
     // ---------------- Secciones ----------------

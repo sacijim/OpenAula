@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { API_URL } from '../api/cliente';
-import { BarraProgreso, Cargando, Vacio, useConsulta } from '../componentes/Comunes';
+import { Cargando, Vacio, useConsulta } from '../componentes/Comunes';
 import { PortadaCurso } from '../componentes/Portada';
+import { Trayecto, colorLinea } from '../componentes/Trayecto';
 import { plural, portadaDe } from '../utilidades';
 import { TarjetaCurso } from './Catalogo';
 
@@ -15,7 +16,7 @@ function Continuar({ matricula: { curso, progreso } }) {
         <span className="curso-categoria">{curso.categoria}</span>
         <h2><Link to={`/aula/${curso.id}`}>{curso.titulo}</Link></h2>
         <p className="tenue">Por {curso.instructor} · {plural(curso.lecciones, 'lección', 'lecciones')}</p>
-        <BarraProgreso valor={progreso} />
+        <Trayecto progreso={progreso} lecciones={curso.lecciones} color={colorLinea(curso.categoriaId)} />
         <span className="pequeno">{progreso} % completado</span>
         <div><Link className="boton" to={`/aula/${curso.id}`}>Continuar</Link></div>
       </div>
@@ -40,8 +41,8 @@ export default function MisCursos() {
           {enMarcha && <Continuar matricula={enMarcha} />}
           <div className="rejilla rejilla-3">
             {resto.map((m) => (
-              <TarjetaCurso key={m.matriculaId} curso={m.curso} destino={`/aula/${m.curso.id}`} pie={<>
-                <BarraProgreso valor={m.progreso} />
+              <TarjetaCurso key={m.matriculaId} curso={m.curso} destino={`/aula/${m.curso.id}`} conLinea={false} pie={<>
+                <Trayecto progreso={m.progreso} lecciones={m.curso.lecciones} color={colorLinea(m.curso.categoriaId)} />
                 <div className="acciones" style={{ justifyContent: 'space-between', marginTop: 10 }}>
                   <span className="pequeno tenue">{m.progreso} % completado</span>
                   <Link className="boton boton-pequeno" to={`/aula/${m.curso.id}`}>{m.progreso >= 100 ? 'Repasar' : m.progreso ? 'Continuar' : 'Empezar'}</Link>

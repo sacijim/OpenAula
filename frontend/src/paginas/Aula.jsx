@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, mensajeError } from '../api/cliente';
 import { useAvisos } from '../contexto/AvisosContext';
-import { BarraProgreso, Cargando, Insignia, Vacio, useConsulta } from '../componentes/Comunes';
+import { Cargando, Insignia, Vacio, useConsulta } from '../componentes/Comunes';
 import {
   IconoAtras, IconoCheck, IconoDescarga, IconoDocumento, IconoEnlace, IconoExamen, IconoLibro, IconoMegafono,
 } from '../componentes/Iconos';
 import { ESTADOS_INTENTO, TIPOS_LECCION, duracion, fechaCorta, fechaHora, plural, urlIncrustable, urlSegura } from '../utilidades';
 import Anuncios from './curso/Anuncios';
 import { TextoConFormato } from '../componentes/Formato';
+import { Trayecto, colorLinea } from '../componentes/Trayecto';
 
 /** Descarga un material protegido: se pide con el JWT y se guarda como archivo. */
 async function descargar(material, avisar) {
@@ -155,7 +156,7 @@ export default function Aula() {
       <Link to={datos.puedeEditar ? `/cursos/${id}` : '/mis-cursos'} className="tenue pequeno"><IconoAtras width={14} /> {datos.puedeEditar ? 'Volver al editor' : 'Mis cursos'}</Link>
       <div className="encabezado" style={{ marginTop: 10 }}>
         <div><h1>{datos.titulo}</h1><p>Instructor: {datos.instructor}</p></div>
-        {datos.matriculado && <div style={{ width: 240 }}><BarraProgreso valor={datos.progreso} /><span className="pequeno tenue">{datos.progreso} % completado</span></div>}
+        {datos.matriculado && <div style={{ width: 240 }}><Trayecto progreso={datos.progreso} lecciones={lecciones.length} color={colorLinea(datos.categoriaId)} /><span className="pequeno tenue">{datos.progreso} % completado</span></div>}
       </div>
       {!datos.matriculado && <div className="aviso-banda">Vista previa del instructor: el avance no se registra.</div>}
       {datos.finalizado && (
@@ -163,15 +164,17 @@ export default function Aula() {
       )}
 
       <div className="aula">
-        <aside className="tarjeta aula-indice">
+        <aside className="tarjeta aula-indice" style={{ '--linea': colorLinea(datos.categoriaId) }} aria-label="Lecciones del curso">
           {datos.secciones.map((s) => (
             <div key={s.id}>
               <div className="aula-seccion">{s.orden}. {s.titulo}</div>
               {s.lecciones.map((l) => (
-                <button key={l.id} type="button" className={`aula-leccion ${vista === 'leccion' && l.id === actual ? 'actual' : ''}`}
+                <button key={l.id} type="button" className={`aula-leccion ${l.completada ? 'hecha' : ''} ${vista === 'leccion' && l.id === actual ? 'actual' : ''}`}
+                        aria-current={vista === 'leccion' && l.id === actual ? 'step' : undefined}
                         onClick={() => { setActual(l.id); setVista('leccion'); }}>
-                  <span className={`marca-hecho ${l.completada ? 'si' : ''}`}>{l.completada && <IconoCheck />}</span>
+                  <span className={`marca-hecho ${l.completada ? 'si' : ''}`} {...(l.completada ? { role: 'img', 'aria-label': 'Completada' } : { 'aria-hidden': true })}>{l.completada && <IconoCheck />}</span>
                   <span>{l.titulo}</span>
+                  {vista === 'leccion' && l.id === actual && <span className="estas-aqui" aria-hidden="true">estás aquí</span>}
                 </button>
               ))}
             </div>

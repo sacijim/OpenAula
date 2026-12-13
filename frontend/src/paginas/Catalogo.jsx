@@ -4,6 +4,7 @@ import { API_URL } from '../api/cliente';
 import { Cargando, Vacio, useConsulta } from '../componentes/Comunes';
 import { IconoCerrar, IconoEstrella, IconoReloj, IconoUsuarios } from '../componentes/Iconos';
 import { EscenaEstudio, PortadaCurso } from '../componentes/Portada';
+import { Trayecto, colorLinea } from '../componentes/Trayecto';
 import { NIVELES, duracion, fechaCorta, portadaDe } from '../utilidades';
 
 /** Etiquetas del curso; si se pasa `onElegir`, cada una sirve como filtro. */
@@ -18,7 +19,8 @@ export function Etiquetas({ lista, onElegir }) {
   );
 }
 
-export function TarjetaCurso({ curso, pie, destino, onEtiqueta }) {
+/** `conLinea` se apaga cuando el pie ya dibuja la línea con el avance. */
+export function TarjetaCurso({ curso, pie, destino, onEtiqueta, conLinea = true }) {
   const imagen = portadaDe(curso, API_URL);
   return (
     <div className="tarjeta curso-tarjeta">
@@ -27,7 +29,8 @@ export function TarjetaCurso({ curso, pie, destino, onEtiqueta }) {
         {curso.destacado && <span className="insignia destacado"><IconoEstrella width={12} fill="currentColor" />Destacado</span>}
       </div>
       <div className="curso-cuerpo">
-        <span className="curso-categoria">{curso.categoria}</span>
+        <span className="curso-categoria" style={{ color: colorLinea(curso.categoriaId) }}>{curso.categoria}</span>
+        {conLinea && <Trayecto lecciones={curso.lecciones} color={colorLinea(curso.categoriaId)} />}
         <h3><Link to={destino}>{curso.titulo}</Link></h3>
         <div className="curso-meta">
           <span>{NIVELES[curso.nivel]}</span>

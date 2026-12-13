@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { TEMAS, aplicarTema, leerTema } from '../tema';
+import { TEMAS, elegirTema, leerTema } from '../tema';
 
 /** Elección entre los dos diseños de la plataforma. */
 export default function SelectorTema() {
   const [actual, setActual] = useState(leerTema);
-  const elegir = (id) => { aplicarTema(id); setActual(id); };
+  const elegir = (id) => { elegirTema(id); setActual(id); };
   return (
     <fieldset className="selector-tema">
       <legend>Diseño</legend>

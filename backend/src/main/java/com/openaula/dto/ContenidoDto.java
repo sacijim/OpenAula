@@ -70,6 +70,6 @@ public final class ContenidoDto {
     public record CursoContenido(Long cursoId, String titulo, String estado, String instructor,
                                  boolean puedeEditar, boolean matriculado, int progreso,
                                  List<SeccionRespuesta> secciones, java.time.LocalDate disponibleHasta,
-                                 boolean finalizado) {
+                                 boolean finalizado, Long categoriaId) {
     }
 }
