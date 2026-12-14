@@ -1101,3 +1101,5 @@ main.inicio-seccion { padding-top: 28px; }
 .formato-imagen { margin: 0 0 16px; }
 .formato-imagen img { display: block; max-width: 100%; height: auto; border: 1px solid var(--borde-fuerte); border-radius: var(--radio); background: #fff; }
 .formato-imagen figcaption { margin-top: 6px; font-size: 0.84rem; color: var(--tenue); }
+.formato-video { margin: 18px 0 20px; }
+.formato-video figcaption { margin-top: 6px; font-size: 0.84rem; color: var(--tenue); }

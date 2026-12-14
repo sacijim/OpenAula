@@ -180,6 +180,18 @@ def preparar_curso_java():
     return curso, clases
 
 
+def mostrar_video(pagina, n):
+    """Lleva a la vista el video n.º n del texto y espera a que YouTube dibuje su miniatura
+    (los videos entre párrafos se cargan solo al acercarse a ellos)."""
+    marco = pagina.locator(".formato-video iframe").nth(n)
+    marco.scroll_into_view_if_needed()
+    pagina.evaluate("n => document.querySelectorAll('.formato-video')[n].scrollIntoView({ block: 'center' })", n)
+    contenido = marco.element_handle().content_frame()
+    contenido.wait_for_load_state("load")
+    contenido.wait_for_selector("img, .ytp-cued-thumbnail-overlay-image", state="attached", timeout=20000)
+    pagina.wait_for_timeout(2500)
+
+
 def capturar_curso_java(navegador, curso, clases):
     """Página de inicio, temario público y la lección con video, apuntes, descargas y más videos."""
     def visitante(ruta, archivo, espera, completa=False):
@@ -196,7 +208,8 @@ def capturar_curso_java(navegador, curso, clases):
     visitante(f"/explorar/{curso}", "curso_publico.png", 800)
 
     contexto, pagina = abrir(navegador, 4, f"/aula/{curso}?leccion={clases}")
-    pagina.wait_for_timeout(6000)  # miniatura del video de YouTube
+    # El video principal va entre los párrafos: se muestra el texto que lo rodea.
+    mostrar_video(pagina, 0)
     pagina.screenshot(path=os.path.join(SALIDA, "aula.png"))
     print("ok aula.png")
     pagina.click(".leccion-pestana:has-text('Descargas')")
@@ -204,8 +217,9 @@ def capturar_curso_java(navegador, curso, clases):
     pagina.wait_for_timeout(500)
     pagina.screenshot(path=os.path.join(SALIDA, "leccion_descargas.png"))
     print("ok leccion_descargas.png")
-    pagina.click(".leccion-pestana:has-text('Más videos')")
-    pagina.wait_for_timeout(6000)
+    # Un video complementario, al final de la sección que refuerza (vuelve a la pestaña Apuntes).
+    pagina.click(".leccion-pestana:has-text('Apuntes')")
+    mostrar_video(pagina, 1)
     pagina.screenshot(path=os.path.join(SALIDA, "leccion_videos.png"))
     print("ok leccion_videos.png")
     contexto.close()

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { urlSegura } from '../utilidades';
+import { idYoutube, urlSegura } from '../utilidades';
 
 /*
  * Texto con formato para las lecciones, sin HTML.
@@ -13,7 +13,22 @@ import { urlSegura } from '../utilidades';
  *   Varias líneas seguidas que son solo `código` forman un bloque de código (`` deja una línea vacía).
  *   Entre una línea ``` y la siguiente ``` el texto se muestra tal cual, como bloque de código.
  *   ![descripción](/img-cursos/…) muestra una imagen del propio sitio (solo de esa carpeta).
+ *   @video(https://www.youtube.com/watch?v=…) Pie   inserta un video de YouTube entre los párrafos.
  */
+
+const VIDEO = /^@video\((\S+)\)\s*(.*)$/;
+
+/** Identificador de YouTube válido (11 caracteres) de una línea @video(...); si no lo es, null. */
+function videoDeLinea(linea) {
+  const m = VIDEO.exec(linea.trim());
+  const id = m && idYoutube(m[1]);
+  return id && /^[\w-]{11}$/.test(id) ? { id, pie: m[2] } : null;
+}
+
+/** Videos de YouTube que el texto ya muestra entre sus párrafos (para no repetirlos en otro lugar). */
+export function videosEnTexto(texto) {
+  return new Set((texto ?? '').split('\n').map(videoDeLinea).filter(Boolean).map((v) => v.id));
+}
 
 const EN_LINEA = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;
 
@@ -55,6 +70,9 @@ function bloques(texto) {
     if ((m = /^!\[([^\]]*)\]\((\/img-cursos\/[\w\-./]+\.(?:png|jpg|webp))\)$/.exec(t.trim())) && !m[2].includes('..')) {
       cerrar(); resultado.push({ tipo: 'imagen', lineas: [m[1], m[2]] }); continue;
     }
+    // Video de YouTube intercalado en el texto (solo YouTube, con un identificador válido).
+    const video = videoDeLinea(t);
+    if (video) { cerrar(); resultado.push({ tipo: 'video', lineas: [video.id, video.pie] }); continue; }
     if ((m = /^(#{1,2})\s+(.*)$/.exec(t))) { cerrar(); resultado.push({ tipo: m[1].length === 1 ? 'h3' : 'h4', lineas: [m[2]] }); continue; }
     if ((m = /^\s*[-*]\s+(.*)$/.exec(t))) { if (actual?.tipo !== 'ul') { cerrar(); actual = { tipo: 'ul', lineas: [] }; } actual.lineas.push(m[1]); continue; }
     if ((m = /^\s*\d+[.)]\s+(.*)$/.exec(t))) { if (actual?.tipo !== 'ol') { cerrar(); actual = { tipo: 'ol', lineas: [] }; } actual.lineas.push(m[1]); continue; }
@@ -108,6 +126,16 @@ export function TextoConFormato({ texto, className = '' }) {
               {b.lineas[0] && <figcaption>{b.lineas[0]}</figcaption>}
             </figure>
           );
+          case 'video': return (
+            <figure key={i} className="formato-video">
+              <div className="video-marco">
+                <iframe src={`https://www.youtube-nocookie.com/embed/${b.lineas[0]}?rel=0`} title={b.lineas[1] || 'Video de la lección'}
+                        loading="lazy" allowFullScreen allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                        sandbox="allow-scripts allow-same-origin allow-presentation" />
+              </div>
+              {b.lineas[1] && <figcaption>{enLinea(b.lineas[1], `${i}-pie`)}</figcaption>}
+            </figure>
+          );
           // Una sola línea de código queda en su párrafo; dos o más forman un bloque.
           case 'codigo': return b.lineas.length > 1 || b.cercado
             ? <BloqueCodigo key={i} codigo={b.lineas.join('\n')} />
@@ -128,6 +156,7 @@ const HERRAMIENTAS = [
   { texto: '❝', titulo: 'Nota destacada', prefijo: '> ' },
   { texto: '</>', titulo: 'Código', envolver: ['`', '`'] },
   { texto: '🔗', titulo: 'Enlace', envolver: ['[', '](https://)'] },
+  { texto: '▶', titulo: 'Video de YouTube', linea: '@video(https://www.youtube.com/watch?v=) Pie del video' },
 ];
 
 /** Área de texto con barra de formato, vista previa y opción de ampliar. */
@@ -142,7 +171,14 @@ export function EditorFormato({ valor, onCambio, maxLength = 20000, filas = 8, i
     const fin = el.selectionEnd;
     let nuevo;
     let cursor;
-    if (h.envolver) {
+    if (h.linea) {
+      // Un video ocupa su propia línea, entre dos párrafos.
+      const antes = valor.slice(0, ini);
+      const separador = antes && !antes.endsWith('\n') ? '\n' : '';
+      nuevo = antes + separador + h.linea + '\n' + valor.slice(fin);
+      const pos = antes.length + separador.length + h.linea.indexOf(')');
+      cursor = [pos, pos];
+    } else if (h.envolver) {
       const [a, z] = h.envolver;
       const elegido = valor.slice(ini, fin) || (h.titulo === 'Enlace' ? 'texto del enlace' : 'texto');
       nuevo = valor.slice(0, ini) + a + elegido + z + valor.slice(fin);
@@ -179,7 +215,7 @@ export function EditorFormato({ valor, onCambio, maxLength = 20000, filas = 8, i
         ? <div className="editor-vista">{valor ? <TextoConFormato texto={valor} /> : <span className="tenue">Nada que mostrar todavía.</span>}</div>
         : <textarea id={id} ref={area} rows={amplio ? 20 : filas} maxLength={maxLength} value={valor}
                     onChange={(e) => onCambio(e.target.value)} />}
-      <span className="ayuda">**negrita**, *cursiva*, ## subtítulo, - viñeta, 1. lista, &gt; nota, [texto](https://…); líneas seguidas de `código` forman un bloque. No se admite HTML.</span>
+      <span className="ayuda">**negrita**, *cursiva*, ## subtítulo, - viñeta, 1. lista, &gt; nota, [texto](https://…), @video(enlace de YouTube) pie; líneas seguidas de `código` forman un bloque. No se admite HTML.</span>
     </div>
   );
 }

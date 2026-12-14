@@ -56,6 +56,57 @@ def expandir(curso, contenido):
     return re.sub(r'\{\{(codigo|salida):([\w.\-/]+)\}\}', reemplazo, contenido)
 
 
+def titulos_de(contenido):
+    """Posiciones (en caracteres) de las líneas «## …» que no están dentro de un bloque de código."""
+    posiciones, dentro, pos = [], False, 0
+    for linea in contenido.split('\n'):
+        if linea.strip() == '```':
+            dentro = not dentro
+        elif not dentro and linea.startswith('## '):
+            posiciones.append(pos)
+        pos += len(linea) + 1
+    return posiciones
+
+
+def linea_video(vid, complementario=False):
+    titulo, canal = INFO_VIDEOS[vid]
+    return f"@video({url_video(vid)}) {'Video complementario' if complementario else 'Video'}: «{titulo}», de {canal}"
+
+
+def intercalar(curso, leccion, contenido):
+    """Pone los videos entre los párrafos: el principal después de la primera sección del texto y los
+    complementarios antes de la última (el ejercicio o el cierre). Así la lección alterna lectura y video."""
+    video = curso.VIDEOS.get(leccion['titulo'])
+    if not video:
+        return contenido
+    principal, extras = video
+    pos = titulos_de(contenido)
+    if extras:
+        # Cada complementario cierra una sección distinta (desde la tercera): va justo antes del título siguiente,
+        # repartidos a lo largo del texto; si hay más videos que secciones, los que sobran se juntan antes de la última.
+        huecos = pos[3:] or (pos[-1:] if len(pos) >= 3 else [])
+        destino = {}
+        for i, vid in enumerate(extras):
+            if huecos:
+                k = min(len(huecos) - 1, round((i + 1) * len(huecos) / len(extras)) - 1)
+                destino.setdefault(huecos[max(k, 0)], []).append(vid)
+            else:
+                destino.setdefault(None, []).append(vid)
+        if None in destino:
+            contenido = contenido.rstrip('\n') + '\n\n' + '\n\n'.join(linea_video(v, True) for v in destino.pop(None))
+        for p in sorted(destino, reverse=True):
+            contenido = contenido[:p] + '\n\n'.join(linea_video(v, True) for v in destino[p]) + '\n\n' + contenido[p:]
+    if len(pos) >= 2:
+        contenido = contenido[:pos[1]] + linea_video(principal) + '\n\n' + contenido[pos[1]:]
+    else:
+        contenido = linea_video(principal) + '\n\n' + contenido
+    return contenido
+
+
+def contenido_final(curso, leccion):
+    return intercalar(curso, leccion, expandir(curso, leccion['contenido']))
+
+
 def programas_de(contenido):
     return list(dict.fromkeys(re.findall(r'\{\{codigo:([\w.\-/]+)\}\}', contenido)))
 
@@ -105,6 +156,10 @@ def a_html(texto):
             cerrar()
             bloques.append(('imagen', [m[1], m[2]]))
             continue
+        if m := re.match(r'^@video\((\S+)\)\s*(.*)$', t.strip()):
+            cerrar()
+            bloques.append(('video', [m[1], m[2]]))
+            continue
         if m := re.match(r'^(#{1,2})\s+(.*)$', t):
             cerrar()
             bloques.append(('h3' if len(m[1]) == 1 else 'h4', [m[2]]))
@@ -132,6 +187,8 @@ def a_html(texto):
             datos = base64.b64encode((PUBLICO / ls[1].lstrip('/')).read_bytes()).decode()
             out.append(f'<figure><img src="data:image/png;base64,{datos}" style="max-width:100%;border:1px solid #ccc">'
                        f'<figcaption style="font-size:9pt;color:#566a5e">{html_escape(ls[0])}</figcaption></figure>')
+        elif tipo == 'video':
+            out.append(f'<p class="video">{html_escape(ls[1] or "Video de la lección")} (YouTube): {html_escape(ls[0])}</p>')
         elif tipo == 'cercado':
             out.append('<pre>' + html_escape('\n'.join(ls)) + '</pre>')
         elif tipo == 'codigo':
@@ -186,16 +243,11 @@ def generar_descargas(curso, pagina):
         for leccion in ls:
             n += 1
             archivos = []
-            video = curso.VIDEOS.get(leccion['titulo'])
-            nota_video = ''
-            if video:
-                titulo_v, canal = INFO_VIDEOS[video[0]]
-                nota_video = (f'<p class="video">Video de la lección: «{html_escape(titulo_v)}», de {html_escape(canal)} '
-                              f'(YouTube): {url_video(video[0])}</p>')
+            # Los videos ya van entre los párrafos (intercalar): en el PDF aparecen como enlace en su lugar.
             html = (f'<html><head><meta charset="utf-8"><style>{ESTILO_PDF}</style></head><body>'
                     f'<header><small>{html_escape(curso.TITULO)} · Módulo {s}: {html_escape(seccion)}</small>'
                     f'<h1>{html_escape(leccion["titulo"])}</h1><small>{html_escape(leccion["descripcion"])}</small></header>'
-                    f'{nota_video}{a_html(expandir(curso, leccion["contenido"]))}</body></html>')
+                    f'{a_html(contenido_final(curso, leccion))}</body></html>')
             nombre_pdf = f'{n:02d}-apuntes.pdf'
             pagina.set_content(html)
             pagina.pdf(path=str(DESCARGAS / nombre_interno(curso, nombre_pdf)), format='A4', print_background=True,
@@ -270,7 +322,7 @@ def sql_curso(curso, descargas):
                 f'INSERT INTO secciones (curso_id, titulo, orden) SELECT @curso, {q(titulo)}, {n} FROM DUAL WHERE @ya = 0;',
                 'SET @seccion = LAST_INSERT_ID();']
         for o, leccion in enumerate(ls, 1):
-            contenido = expandir(curso, leccion['contenido'])
+            contenido = contenido_final(curso, leccion)
             if len(contenido) > 20000:
                 raise SystemExit(f'La lección «{leccion["titulo"]}» supera los 20 000 caracteres del editor')
             video = curso.VIDEOS.get(leccion['titulo'])
@@ -279,7 +331,12 @@ def sql_curso(curso, descargas):
             out += ['INSERT INTO lecciones (seccion_id, titulo, tipo, duracion_min, descripcion, contenido, url_recurso, orden)',
                     f"SELECT @seccion, {q(leccion['titulo'])}, {q(tipo)}, {leccion['minutos']}, {q(leccion['descripcion'])},",
                     f"       {q(contenido)}, {q(url)}, {o} FROM DUAL WHERE @ya = 0;",
-                    'SET @leccion = LAST_INSERT_ID();']
+                    'SET @leccion = LAST_INSERT_ID();',
+                    # Curso que ya tiene estudiantes: no se reemplaza (se perderían sus avances), pero el texto de
+                    # cada lección se actualiza por su título, sin tocar ids, avances ni intentos.
+                    'UPDATE lecciones l JOIN secciones s ON s.id = l.seccion_id',
+                    f"SET l.contenido = {q(contenido)}, l.descripcion = {q(leccion['descripcion'])}",
+                    f"WHERE s.curso_id = @curso AND l.titulo = {q(leccion['titulo'])} AND @ya = 1;"]
             # Los videos van como materiales de tipo enlace: la plataforma los inserta en la lección y muestra el crédito.
             for i, vid in enumerate([video[0], *video[1]] if video else []):
                 titulo_v, canal = INFO_VIDEOS[vid]

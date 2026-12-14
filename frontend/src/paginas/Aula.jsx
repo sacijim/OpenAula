@@ -14,7 +14,7 @@ function IconoSiguiente(props) {
 }
 import { ESTADOS_INTENTO, TIPOS_LECCION, duracion, fechaCorta, fechaHora, idYoutube, plural, urlIncrustable, urlSegura } from '../utilidades';
 import Anuncios from './curso/Anuncios';
-import { TextoConFormato } from '../componentes/Formato';
+import { TextoConFormato, videosEnTexto } from '../componentes/Formato';
 import { Trayecto, colorLinea } from '../componentes/Trayecto';
 
 /** Descarga un material protegido: se pide con el JWT y se guarda como archivo. */
@@ -106,10 +106,15 @@ function VistaLeccion({ leccion, matriculado, onMarcar, anterior, siguiente, onI
     buho.setLeccion({ id: leccion.id, titulo: leccion.titulo });
     return () => buho.setLeccion(null);
   }, [buho, leccion.id, leccion.titulo]);
-  const { credito, videos, descargas, referencias, archivoVideo } = clasificar(leccion);
-  const principal = idYoutube(leccion.urlRecurso);
-  const otroVideo = !principal && urlIncrustable(leccion.urlRecurso);
-  const enlace = !principal && !otroVideo && urlSegura(leccion.urlRecurso);
+  const clasificados = clasificar(leccion);
+  const { credito, descargas, referencias, archivoVideo } = clasificados;
+  // Los videos que ya van entre los párrafos de la lección no se repiten arriba ni en «Más videos».
+  const enTexto = videosEnTexto(leccion.contenido);
+  const videos = clasificados.videos.filter((m) => !m.idVideo || !enTexto.has(m.idVideo));
+  const principalUrl = idYoutube(leccion.urlRecurso);
+  const principal = enTexto.has(principalUrl) ? null : principalUrl;
+  const otroVideo = !principalUrl && urlIncrustable(leccion.urlRecurso);
+  const enlace = !principalUrl && !otroVideo && urlSegura(leccion.urlRecurso);
   const pestanas = [
     { id: 'apuntes', texto: 'Apuntes', icono: IconoTexto, n: null },
     descargas.length > 0 && { id: 'descargas', texto: 'Descargas', icono: IconoDescarga, n: descargas.length },
