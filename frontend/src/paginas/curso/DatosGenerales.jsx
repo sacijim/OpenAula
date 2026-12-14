@@ -196,7 +196,7 @@ export default function DatosGenerales({ curso, onGuardado }) {
         </Campo>
       </div>
       <div className="fila-campos">
-        <Campo etiqueta="Etiquetas" ayuda="Separadas por comas, por ejemplo: java, poo, netbeans." error={errores.etiquetas}>
+        <Campo etiqueta="Etiquetas (opcional)" ayuda="Hasta 3, separadas por comas o con #, por ejemplo: java, poo, netbeans o #java #poo." error={errores.etiquetas}>
           <input type="text" maxLength={255} value={datos.etiquetas} onChange={cambiar('etiquetas')} placeholder="java, poo" />
         </Campo>
         <Campo etiqueta="Disponible hasta" ayuda="Opcional. Después de esa fecha el curso sale del catálogo y los matriculados ya no pueden avanzar." error={errores.disponibleHasta}>

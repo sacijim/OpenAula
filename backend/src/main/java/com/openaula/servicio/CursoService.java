@@ -1,6 +1,7 @@
 package com.openaula.servicio;
 
 import com.openaula.dto.CursoDto;
+import com.openaula.dto.Validaciones;
 import com.openaula.excepcion.RecursoNoEncontradoException;
 import com.openaula.excepcion.ReglaNegocioException;
 import com.openaula.excepcion.SinPermisoException;
@@ -271,11 +272,21 @@ public class CursoService {
         }
     }
 
-    /** " Java , POO,java " -> "java, poo": minúsculas, sin espacios sobrantes ni repetidas. */
+    /**
+     * " Java , POO,java " o "#Java #POO" -> "java, poo": minúsculas, sin # inicial, sin espacios sobrantes ni
+     * repetidas. Como máximo {@link Validaciones#MAX_ETIQUETAS}.
+     */
     static String normalizarEtiquetas(String texto) {
         Set<String> unicas = new LinkedHashSet<>();
-        for (String e : CursoDto.lista(texto)) {
-            unicas.add(e.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT));
+        // "#java #poo": un # después de un espacio también separa etiquetas.
+        for (String e : CursoDto.lista(texto == null ? null : texto.replaceAll("\\s+#", ","))) {
+            String limpia = e.replaceFirst("^#+", "").replaceAll("\\s+", " ").strip().toLowerCase(Locale.ROOT);
+            if (!limpia.isEmpty()) {
+                unicas.add(limpia);
+            }
+        }
+        if (unicas.size() > Validaciones.MAX_ETIQUETAS) {
+            throw new ReglaNegocioException("Puedes usar como máximo " + Validaciones.MAX_ETIQUETAS + " etiquetas");
         }
         return unicas.isEmpty() ? null : String.join(", ", unicas);
     }

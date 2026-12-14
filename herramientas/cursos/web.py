@@ -39,7 +39,7 @@ CURSO = dict(
         'Personas que quieren hacer su primera página web.\n'
         'Estudiantes que quieren entender el frontend antes de aprender frameworks como React.\n'
         'Emprendedores que quieren modificar su propio sitio.'),
-    etiquetas='html,css,javascript,web,frontend',
+    etiquetas='html,css,javascript',
 )
 
 M = 'https://developer.mozilla.org/es/docs/'

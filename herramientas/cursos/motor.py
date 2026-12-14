@@ -315,6 +315,8 @@ def sql_curso(curso, descargas):
         f"       'PUBLICADO', {'TRUE' if curso.DESTACADO else 'FALSE'}, {q(c['etiquetas'])}, @categoria, @equipo, NOW(), "
         f"{curso.PRECIO} FROM DUAL WHERE @ya = 0;",
         f'SET @curso = (SELECT id FROM cursos WHERE titulo = {q(curso.TITULO)});',
+        # Curso con estudiantes (no se reemplaza): sus etiquetas se actualizan igual.
+        f"UPDATE cursos SET etiquetas = {q(c['etiquetas'].replace(',', ', '))} WHERE id = @curso AND @ya = 1;",
         '',
     ]
     for n, ((titulo, ls), cuestionario) in enumerate(zip(curso.SECCIONES, curso.CUESTIONARIOS), 1):

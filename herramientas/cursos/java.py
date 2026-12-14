@@ -42,7 +42,7 @@ CURSO = dict(
         'Estudiantes de los primeros ciclos de carreras de computación o afines.\n'
         'Personas de cualquier profesión que quieren aprender a programar.\n'
         'Quienes ya probaron otro lenguaje y quieren una base sólida en Java.'),
-    etiquetas='java,programacion,netbeans,poo,principiantes',
+    etiquetas='java,poo,netbeans',
 )
 
 ENLACES = {

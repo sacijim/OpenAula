@@ -186,6 +186,22 @@ class FuncionesAvanzadasTest {
     }
 
     @Test
+    void etiquetasConNumeralYComoMaximoTres() throws Exception {
+        mvc.perform(post("/api/cursos").header("Authorization", token(2)).contentType(JSON)
+                        .content("{\"titulo\":\"Con numeral\",\"nivel\":\"PRINCIPIANTE\",\"categoriaId\":1,"
+                                + "\"etiquetas\":\"#Java #POO, #c#\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.etiquetas", hasSize(3)))
+                .andExpect(jsonPath("$.etiquetas[0]").value("java"))
+                .andExpect(jsonPath("$.etiquetas[2]").value("c#"));
+        mvc.perform(post("/api/cursos").header("Authorization", token(2)).contentType(JSON)
+                        .content("{\"titulo\":\"Cuatro etiquetas\",\"nivel\":\"PRINCIPIANTE\",\"categoriaId\":1,"
+                                + "\"etiquetas\":\"java, poo, netbeans, maven\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.mensaje").value("Puedes usar como máximo 3 etiquetas"));
+    }
+
+    @Test
     void cursoVencidoSaleDelCatalogoYNoAdmiteMatriculas() throws Exception {
         String ayer = LocalDate.now().minusDays(1).toString();
         mvc.perform(put("/api/cursos/2").header("Authorization", token(1)).contentType(JSON)

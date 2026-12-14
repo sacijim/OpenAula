@@ -43,7 +43,7 @@ CURSO = dict(
         'Estudiantes de Ingeniería de Sistemas que quieren construir el backend de sus proyectos.\n'
         'Programadores Java que quieren pasar a desarrollo web.\n'
         'Desarrolladores frontend que quieren entender y construir la API que consumen.'),
-    etiquetas='spring boot,java,api rest,mysql,backend',
+    etiquetas='spring boot,api rest,mysql',
 )
 
 SB = 'https://docs.spring.io/'

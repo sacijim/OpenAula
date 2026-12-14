@@ -38,7 +38,7 @@ CURSO = dict(
         'Estudiantes de computación, sistemas o carreras afines.\n'
         'Personas que trabajan con datos en hojas de cálculo y quieren dar el salto a una base de datos.\n'
         'Programadores que necesitan guardar los datos de sus aplicaciones.'),
-    etiquetas='mysql,sql,bases de datos,principiantes',
+    etiquetas='mysql,sql,bases de datos',
 )
 
 D = 'https://dev.mysql.com/doc/refman/8.4/en/'

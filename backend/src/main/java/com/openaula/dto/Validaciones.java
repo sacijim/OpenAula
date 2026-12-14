@@ -13,13 +13,16 @@ public final class Validaciones {
     public static final String MENSAJE_URL = "Debe ser una dirección http:// o https:// válida";
 
     /**
-     * Etiquetas separadas por comas: solo letras, números, espacios, puntos, # y guiones,
-     * de 1 a 30 caracteres cada una y como máximo 10. Así no se cuelan símbolos de código.
+     * Etiquetas (opcionales) separadas por comas o escritas como #java #poo: solo letras, números, espacios,
+     * puntos, # y guiones, de 1 a 30 caracteres cada una. Así no se cuelan símbolos de código. El máximo de
+     * etiquetas (MAX_ETIQUETAS) se revisa después de separarlas.
      */
-    public static final String ETIQUETAS = "^$|^\\s*[\\p{L}\\p{N}][\\p{L}\\p{N} .#+-]{0,29}(\\s*,\\s*[\\p{L}\\p{N}][\\p{L}\\p{N} .#+-]{0,29}){0,9}\\s*$";
+    public static final String ETIQUETAS = "^$|^\\s*#?[\\p{L}\\p{N}][\\p{L}\\p{N} .#+-]{0,29}(\\s*,\\s*#?[\\p{L}\\p{N}][\\p{L}\\p{N} .#+-]{0,29}){0,9}\\s*$";
+
+    public static final int MAX_ETIQUETAS = 3;
 
     public static final String MENSAJE_ETIQUETAS =
-            "Hasta 10 etiquetas separadas por comas, con letras, números, espacios o guiones (máximo 30 caracteres cada una)";
+            "Opcional: hasta 3 etiquetas separadas por comas (java, poo) o con # (#java #poo), con letras, números, espacios o guiones";
 
     private Validaciones() {
     }

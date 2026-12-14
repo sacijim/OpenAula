@@ -87,7 +87,7 @@ INFORMES = {
                 ("ol", [
                     "Entrar a Cursos y pulsar Crear curso.",
                     "Completar título, categoría, nivel, duración, descripción, objetivos (uno por línea), requisitos y público objetivo.",
-                    "Opcionalmente escribir etiquetas separadas por comas (por ejemplo: java, poo) y la fecha Disponible hasta; después de esa fecha el curso sale del catálogo y los estudiantes ya no pueden avanzar.",
+                    "Opcionalmente escribir hasta 3 etiquetas, separadas por comas (java, poo) o con # (#java #poo), y la fecha Disponible hasta; después de esa fecha el curso sale del catálogo y los estudiantes ya no pueden avanzar.",
                     "Opcionalmente pegar la dirección de una imagen de portada y de un video de YouTube o Vimeo. Después de crear el curso también se puede subir la portada desde el equipo (PNG, JPG o WEBP de hasta 5 MB).",
                     "Pulsar Crear curso. El curso queda en estado Borrador.",
                 ]),
