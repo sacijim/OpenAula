@@ -99,7 +99,8 @@ public final class EvaluacionDto {
                                    BigDecimal puntajeMaximo, boolean calificada) {
     }
 
-    public record Resultado(Long intentoId, Long evaluacionId, String evaluacion, Long estudianteId,
+    /** cursoId: para volver al curso desde la pantalla del resultado. */
+    public record Resultado(Long intentoId, Long evaluacionId, Long cursoId, String evaluacion, Long estudianteId,
                             String estudiante, LocalDateTime inicio, LocalDateTime fin, BigDecimal puntaje,
                             BigDecimal puntajeMaximo, BigDecimal porcentaje, Boolean aprobado, String estado,
                             List<DetalleRespuesta> detalle) {

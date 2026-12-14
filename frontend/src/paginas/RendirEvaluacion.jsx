@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api, mensajeError } from '../api/cliente';
 import { useAvisos } from '../contexto/AvisosContext';
 import { Cargando, Confirmar, Vacio } from '../componentes/Comunes';
-import { IconoReloj } from '../componentes/Iconos';
+import { IconoAtras, IconoReloj } from '../componentes/Iconos';
 
 function Reloj({ venceEn, onAgotado }) {
   const [restante, setRestante] = useState(() => new Date(venceEn) - Date.now());
@@ -27,6 +27,7 @@ export default function RendirEvaluacion() {
   const [error, setError] = useState(null);
   const [respuestas, setRespuestas] = useState({});
   const [confirmar, setConfirmar] = useState(false);
+  const [salir, setSalir] = useState(false);
   const enviado = useRef(false);
   const iniciado = useRef(false);
 
@@ -57,7 +58,8 @@ export default function RendirEvaluacion() {
 
   return (
     <>
-      <div className="encabezado">
+      <button type="button" className="boton-texto tenue pequeno enlace-volver" onClick={() => setSalir(true)}><IconoAtras width={14} /> Salir de la evaluación</button>
+      <div className="encabezado" style={{ marginTop: 10 }}>
         <div>
           <h1>{intento.titulo}</h1>
           {intento.instrucciones && <p className="pre">{intento.instrucciones}</p>}
@@ -93,6 +95,11 @@ export default function RendirEvaluacion() {
       <div className="acciones" style={{ justifyContent: 'flex-end' }}>
         <button type="button" className="boton" onClick={() => setConfirmar(true)}>Enviar respuestas</button>
       </div>
+      {salir && (
+        <Confirmar titulo="Salir de la evaluación" textoBoton="Salir" onCerrar={() => setSalir(false)}
+                   onConfirmar={() => (window.history.state?.idx > 0 ? navegar(-1) : navegar('/mis-cursos'))}
+                   mensaje={`Tus respuestas no se guardan si sales ahora${intento.venceEn ? ' y el tiempo sigue corriendo' : ''}. Al volver, el intento seguirá abierto${intento.venceEn ? ' hasta que se acabe el tiempo' : ''}.`} />
+      )}
       {confirmar && (
         <Confirmar titulo="Enviar evaluación" textoBoton="Enviar" onCerrar={() => setConfirmar(false)} onConfirmar={enviar}
                    mensaje={`Respondiste ${respondidas} de ${intento.preguntas.length} preguntas. Después de enviar no podrás cambiar tus respuestas.`} />

@@ -14,6 +14,8 @@ function politicaSeguridad(apiUrl) {
     "style-src 'self'",
     `connect-src 'self' ${apiUrl}`,
     "img-src 'self' https: data:",
+    // Los videos MP4 subidos se reproducen desde la memoria del navegador (blob:).
+    "media-src 'self' blob:",
     'frame-src https://www.youtube-nocookie.com https://player.vimeo.com',
     "object-src 'none'",
     "base-uri 'self'",

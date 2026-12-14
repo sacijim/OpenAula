@@ -80,7 +80,7 @@ export default function Materiales({ leccion, onCerrar, onCambio }) {
         </Campo>
         {modo === 'archivo' ? (
           <>
-            <Campo etiqueta="Archivo *" ayuda="PDF, Office, imágenes, ZIP, TXT o MP4. Máximo 25 MB.">
+            <Campo etiqueta="Archivo *" ayuda="PDF, Office, imágenes, ZIP, TXT o MP4. Máximo 25 MB. Un MP4 se reproduce dentro de la lección; sin descarga permitida, solo se puede ver.">
               <input type="file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.zip,.mp4"
                      onChange={(e) => setArchivo(e.target.files[0] ?? null)} />
             </Campo>
@@ -90,7 +90,7 @@ export default function Materiales({ leccion, onCerrar, onCambio }) {
             </label>
           </>
         ) : (
-          <Campo etiqueta="Dirección (URL) *">
+          <Campo etiqueta="Dirección (URL) *" ayuda="Un enlace de YouTube se ve dentro de la lección como video complementario.">
             <input type="url" required maxLength={490} value={datos.url} onChange={(e) => setDatos({ ...datos, url: e.target.value })} placeholder="https://…" />
           </Campo>
         )}

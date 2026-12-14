@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, mensajeError } from '../../api/cliente';
 import { useAuth } from '../../contexto/AuthContext';
 import { useAvisos } from '../../contexto/AvisosContext';
@@ -32,7 +32,10 @@ export default function CursoEditor() {
   const navegar = useNavigate();
   const avisar = useAvisos();
   const { tiene } = useAuth();
-  const [pestana, setPestana] = useState('general');
+  // La pestaña va en la dirección (?pestana=contenido): «atrás» vuelve a la pestaña anterior.
+  const [parametros, setParametros] = useSearchParams();
+  const pestana = PESTANAS.some((p) => p.id === parametros.get('pestana')) ? parametros.get('pestana') : 'general';
+  const setPestana = (p) => setParametros(p === 'general' ? {} : { pestana: p });
   const [eliminar, setEliminar] = useState(false);
   const { datos: curso, cargando, error, recargar } = useConsulta(esNuevo ? null : `/cursos/${id}`);
 

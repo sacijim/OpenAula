@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { api, mensajeError } from '../api/cliente';
 import { useAuth } from '../contexto/AuthContext';
 import { useAvisos } from '../contexto/AvisosContext';
 import { Cargando, Insignia, Vacio, useConsulta } from '../componentes/Comunes';
+import { IconoAtras } from '../componentes/Iconos';
 import { ESTADOS_INTENTO, TIPOS_PREGUNTA, fechaHora } from '../utilidades';
 
 function Calificar({ detalle, onGuardado }) {
@@ -34,9 +35,15 @@ export default function ResultadoIntento() {
   if (error) return <Vacio texto={error} />;
   const califica = tiene('EVALUACIONES_GESTIONAR');
 
+  // Quien califica vuelve a los resultados del curso; el estudiante, a la evaluación dentro de su aula.
+  const volver = califica
+    ? { a: `/cursos/${r.cursoId}?pestana=resultados`, texto: 'Resultados del curso' }
+    : { a: `/aula/${r.cursoId}?evaluacion=${r.evaluacionId}`, texto: 'Volver al curso' };
+
   return (
     <>
-      <div className="encabezado">
+      <Link to={volver.a} className="tenue pequeno"><IconoAtras width={14} /> {volver.texto}</Link>
+      <div className="encabezado" style={{ marginTop: 10 }}>
         <div>
           <span className="pequeno tenue">{r.estudiante} · enviado {fechaHora(r.fin)}</span>
           <h1 style={{ marginTop: 6 }}>{r.evaluacion}</h1>

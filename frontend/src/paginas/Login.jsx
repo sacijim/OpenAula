@@ -2,7 +2,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { API_URL, urlLogin } from '../api/cliente';
 import { useAuth } from '../contexto/AuthContext';
 import { EscenaBuho } from '../componentes/Mascota';
-import { IconoCertificado, IconoGoogle, IconoMicrosoft, Logo } from '../componentes/Iconos';
+import { IconoAtras, IconoCertificado, IconoGoogle, IconoMicrosoft, Logo } from '../componentes/Iconos';
 
 const FRASES = [
   '¡Hola! Entra con Google o Microsoft y empezamos.',
@@ -62,6 +62,7 @@ export default function Login() {
 
       <section className="acceso-panel">
         <div className="acceso-caja">
+          <Link to="/" className="tenue pequeno enlace-volver"><IconoAtras width={14} /> Volver al inicio</Link>
           <h2>Iniciar sesión</h2>
           <p className="tenue">Ingresa con tu cuenta institucional o personal.</p>
           {error && <div className="aviso-banda">{error}</div>}

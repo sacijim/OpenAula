@@ -1,9 +1,10 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from './contexto/AuthContext';
+import { AuthProvider, useAuth } from './contexto/AuthContext';
 import { AvisosProvider } from './contexto/AvisosContext';
 import Plantilla from './componentes/Plantilla';
 import RutaProtegida, { Inicio } from './componentes/RutaProtegida';
-import { Vacio } from './componentes/Comunes';
+import { Cargando, Vacio } from './componentes/Comunes';
+import { Logo } from './componentes/Iconos';
 import Login from './paginas/Login';
 import AuthCallback from './paginas/AuthCallback';
 import Resumen from './paginas/Resumen';
@@ -26,6 +27,27 @@ import Verificar from './paginas/Verificar';
 import CursoPublico from './paginas/CursoPublico';
 
 const GESTION_CURSOS = ['CURSOS_CREAR', 'CURSOS_PUBLICAR'];
+
+/** Dirección inexistente: dentro de la plataforma si hay sesión; si no, con la cabecera pública. */
+function NoEncontrada() {
+  const { usuario, cargando } = useAuth();
+  const aviso = (
+    <Vacio texto="Esta página no existe. Revisa la dirección.">
+      <p><Link className="boton" to="/">Ir al inicio</Link></p>
+    </Vacio>
+  );
+  if (cargando) return <Cargando />;
+  if (usuario) return <Plantilla>{aviso}</Plantilla>;
+  return (
+    <div className="inicio">
+      <header className="inicio-cabecera">
+        <Link to="/" className="marca" aria-label="OpenAula, inicio"><Logo className="marca-logo" /><span className="marca-nombre">Open<span>Aula</span></span></Link>
+        <Link className="boton" to="/login">Iniciar sesión</Link>
+      </header>
+      <main className="inicio-seccion">{aviso}</main>
+    </div>
+  );
+}
 
 /** Mapa de rutas de la aplicación (React Router). */
 export default function App() {
@@ -59,8 +81,8 @@ export default function App() {
               <Route path="/aula/:id" element={<Aula />} />
               <Route path="/evaluaciones/:id/rendir" element={<RutaProtegida rol="ESTUDIANTE"><RendirEvaluacion /></RutaProtegida>} />
               <Route path="/intentos/:id" element={<ResultadoIntento />} />
-              <Route path="*" element={<Vacio texto="Esta página no existe. Revisa la dirección."><p><Link className="boton" to="/">Ir al inicio</Link></p></Vacio>} />
             </Route>
+            <Route path="*" element={<NoEncontrada />} />
           </Routes>
         </BrowserRouter>
       </AuthProvider>

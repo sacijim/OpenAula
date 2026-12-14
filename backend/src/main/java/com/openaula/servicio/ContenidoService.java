@@ -184,7 +184,10 @@ public class ContenidoService {
         if (m.getTipo() != Material.Tipo.ARCHIVO) {
             throw new ReglaNegocioException("Este material es un enlace");
         }
-        if (!m.isPermitirDescarga() && !acceso.puedeGestionar(u, curso)) {
+        // Un video MP4 se reproduce dentro de la lección aunque no se permita descargarlo: el navegador
+        // necesita leer el archivo para mostrarlo. «Permitir descarga» decide si aparece el botón Descargar.
+        boolean esVideo = "video/mp4".equals(m.getArchivoTipo());
+        if (!m.isPermitirDescarga() && !esVideo && !acceso.puedeGestionar(u, curso)) {
             throw new ReglaNegocioException("La descarga de este material no está permitida");
         }
         return new Descarga(archivos.leer(m.getArchivoRuta()), m.getArchivoNombre(), m.getArchivoTipo());

@@ -41,7 +41,7 @@ const TITULOS = {
   certificados: 'Certificados', 'mis-certificados': 'Mis certificados',
 };
 
-export default function Plantilla() {
+export default function Plantilla({ children }) {
   const { usuario, tiene, esRol, cerrarSesion } = useAuth();
   const navegar = useNavigate();
   const { pathname } = useLocation();
@@ -120,7 +120,7 @@ export default function Plantilla() {
         </header>
         <Buho>
           <main className="contenido">
-            <Outlet />
+            {children ?? <Outlet />}
           </main>
         </Buho>
         {verArriba && (

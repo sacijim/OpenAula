@@ -5,7 +5,7 @@ import { useAvisos } from '../contexto/AvisosContext';
 import { useBuho } from '../componentes/Buho';
 import { Cargando, Insignia, Vacio, useConsulta } from '../componentes/Comunes';
 import {
-  IconoAtras, IconoCheck, IconoDescarga, IconoDocumento, IconoEnlace, IconoExamen, IconoLibro, IconoMegafono, IconoTexto, IconoVideo,
+  IconoAtras, IconoCheck, IconoDescarga, IconoDocumento, IconoEnlace, IconoExamen, IconoLibro, IconoMegafono, IconoTexto, IconoVideo, IconoAbajo,
 } from '../componentes/Iconos';
 
 /** Flecha hacia la derecha: la de «atrás», girada. */
@@ -34,15 +34,56 @@ async function descargar(material, avisar) {
 /** Separa los materiales: el video principal (su crédito), videos complementarios, descargas y referencias. */
 function clasificar(leccion) {
   const principal = idYoutube(leccion.urlRecurso);
-  const grupos = { credito: null, videos: [], descargas: [], referencias: [] };
+  const grupos = { credito: null, videos: [], descargas: [], referencias: [], archivoVideo: null };
   for (const m of leccion.materiales) {
     const id = m.tipo === 'ENLACE' ? idYoutube(m.url) : null;
-    if (m.tipo === 'ARCHIVO') grupos.descargas.push(m);
+    if (m.tipo === 'ARCHIVO' && esVideo(m)) {
+      // Un MP4 subido se ve dentro de la lección: el primero como video principal si no hay uno de YouTube.
+      if (!principal && !grupos.archivoVideo) grupos.archivoVideo = m;
+      else grupos.videos.push(m);
+      if (m.permitirDescarga) grupos.descargas.push(m);
+    } else if (m.tipo === 'ARCHIVO') grupos.descargas.push(m);
     else if (id && id === principal && !grupos.credito) grupos.credito = m;
     else if (id) grupos.videos.push({ ...m, idVideo: id });
     else grupos.referencias.push(m);
   }
   return grupos;
+}
+
+const esVideo = (m) => /\.mp4$/i.test(m.archivoNombre ?? '');
+
+/**
+ * Video subido a OpenAula (MP4). El archivo está protegido por la sesión, así que se pide con el token
+ * y se reproduce desde la memoria del navegador; solo se descarga cuando la persona pulsa «Reproducir».
+ */
+function VideoArchivo({ material }) {
+  const avisar = useAvisos();
+  const [url, setUrl] = useState(null);
+  const [cargando, setCargando] = useState(false);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  const reproducir = async () => {
+    setCargando(true);
+    try {
+      const { data } = await api.get(`/materiales/${material.id}/descarga`, { responseType: 'blob', timeout: 120000 });
+      setUrl(URL.createObjectURL(new Blob([data], { type: 'video/mp4' })));
+    } catch (err) {
+      avisar(mensajeError(err), 'error');
+    } finally {
+      setCargando(false);
+    }
+  };
+  return (
+    <div className="video-marco">
+      {url
+        ? <video src={url} controls autoPlay playsInline />
+        : (
+          <button type="button" className="video-portada" onClick={reproducir} disabled={cargando}>
+            <span className="video-play" aria-hidden="true"><IconoVideo /></span>
+            <span>{cargando ? 'Cargando el video…' : `Reproducir: ${material.nombre}`}</span>
+          </button>
+        )}
+    </div>
+  );
 }
 
 /** Video de YouTube insertado en la página (modo sin cookies de seguimiento), sin salir de OpenAula. */
@@ -65,7 +106,7 @@ function VistaLeccion({ leccion, matriculado, onMarcar, anterior, siguiente, onI
     buho.setLeccion({ id: leccion.id, titulo: leccion.titulo });
     return () => buho.setLeccion(null);
   }, [buho, leccion.id, leccion.titulo]);
-  const { credito, videos, descargas, referencias } = clasificar(leccion);
+  const { credito, videos, descargas, referencias, archivoVideo } = clasificar(leccion);
   const principal = idYoutube(leccion.urlRecurso);
   const otroVideo = !principal && urlIncrustable(leccion.urlRecurso);
   const enlace = !principal && !otroVideo && urlSegura(leccion.urlRecurso);
@@ -83,6 +124,7 @@ function VistaLeccion({ leccion, matriculado, onMarcar, anterior, siguiente, onI
         <Video id={principal} titulo={leccion.titulo} />
         {credito && <p className="video-credito">Video: «{credito.nombre}» · {credito.descripcion}</p>}
       </>}
+      {archivoVideo && <VideoArchivo material={archivoVideo} />}
       {otroVideo && <div className="video-marco"><iframe src={otroVideo} title={leccion.titulo} allowFullScreen sandbox="allow-scripts allow-same-origin allow-presentation" /></div>}
 
       <div className="tarjeta tarjeta-cuerpo">
@@ -129,7 +171,7 @@ function VistaLeccion({ leccion, matriculado, onMarcar, anterior, siguiente, onI
           <div className="videos-extra">
             {videos.map((m) => (
               <figure key={m.id}>
-                <Video id={m.idVideo} titulo={m.nombre} perezoso />
+                {m.idVideo ? <Video id={m.idVideo} titulo={m.nombre} perezoso /> : <VideoArchivo material={m} />}
                 <figcaption><strong>{m.nombre}</strong><span>{m.descripcion}</span></figcaption>
               </figure>
             ))}
@@ -206,20 +248,29 @@ export default function Aula() {
   const avisar = useAvisos();
   const { datos, cargando, error, recargar } = useConsulta(`/cursos/${id}/contenido`);
   const evaluaciones = useConsulta(`/cursos/${id}/evaluaciones`);
-  const [actual, setActual] = useState(null);
-  const [evaluacionActual, setEvaluacionActual] = useState(null);
-  // Un aviso de anuncio llega con ?pestana=anuncios para abrir directamente esa pestaña.
-  const [parametros] = useSearchParams();
-  const [vista, setVista] = useState(() => (['evaluaciones', 'anuncios'].includes(parametros.get('pestana')) ? parametros.get('pestana') : 'leccion'));
+  // Lo que se ve va en la dirección (?leccion=, ?evaluacion=, ?pestana=): así el botón «atrás» del navegador
+  // vuelve a la lección anterior, y recargar o compartir el enlace abre lo mismo.
+  const [parametros, setParametros] = useSearchParams();
+  const [indiceAbierto, setIndiceAbierto] = useState(false);
+  // El primer pendiente se elige una sola vez: si no, al completar una lección cambiaría solo.
+  const [inicial, setInicial] = useState(null);
 
   const lecciones = datos?.secciones.flatMap((s) => s.lecciones) ?? [];
 
   useEffect(() => {
-    if (datos && !actual) {
-      const pendiente = lecciones.find((l) => !l.completada) ?? lecciones[0];
-      setActual(pendiente?.id ?? null);
-    }
+    if (datos && inicial == null) setInicial((lecciones.find((l) => !l.completada) ?? lecciones[0])?.id ?? 0);
   }, [datos]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const evaluacionActual = Number(parametros.get('evaluacion')) || null;
+  const pestana = parametros.get('pestana');
+  const vista = evaluacionActual ? 'evaluacion' : ['evaluaciones', 'anuncios'].includes(pestana) ? pestana : 'leccion';
+  const actual = Number(parametros.get('leccion')) || inicial;
+  const ir = (nuevos) => {
+    setParametros(nuevos);
+    setIndiceAbierto(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const setVista = (v) => ir(v === 'leccion' ? { leccion: actual } : { pestana: v });
 
   if (cargando && !datos) return <Cargando />;
   if (error) return <Vacio texto={error} />;
@@ -230,8 +281,9 @@ export default function Aula() {
   const deSeccion = (s) => publicadas.filter((e) => s.lecciones.some((l) => l.id === e.leccionId));
   const finales = publicadas.filter((e) => !lecciones.some((l) => l.id === e.leccionId));
   const evaluacion = publicadas.find((e) => e.id === evaluacionActual);
-  const irA = (l) => { setActual(l.id); setVista('leccion'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-  const abrirEvaluacion = (e) => { setEvaluacionActual(e.id); setVista('evaluacion'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const irA = (l) => ir({ leccion: l.id });
+  const abrirEvaluacion = (e) => ir({ evaluacion: e.id });
+  const completadas = lecciones.filter((l) => l.completada).length;
   const ItemEvaluacion = ({ e }) => (
     <button type="button" className={`aula-leccion aula-evaluacion ${vista === 'evaluacion' && e.id === evaluacionActual ? 'actual' : ''}`}
             aria-current={vista === 'evaluacion' && e.id === evaluacionActual ? 'step' : undefined} onClick={() => abrirEvaluacion(e)}>
@@ -246,7 +298,7 @@ export default function Aula() {
       await recargar();
       if (completada) {
         const indice = lecciones.findIndex((l) => l.id === leccion.id);
-        if (lecciones[indice + 1]) setActual(lecciones[indice + 1].id);
+        if (lecciones[indice + 1]) irA(lecciones[indice + 1]);
         avisar('¡Lección completada!');
         if (data.progreso >= 100) {
           // Al terminar todo el curso, el backend emite el certificado si ya aprobó las evaluaciones.
@@ -271,7 +323,13 @@ export default function Aula() {
       )}
 
       <div className="aula">
-        <aside className="tarjeta aula-indice" style={{ '--linea': colorLinea(datos.categoriaId) }} aria-label="Lecciones del curso">
+        <aside className={`tarjeta aula-indice ${indiceAbierto ? 'abierto' : ''}`} style={{ '--linea': colorLinea(datos.categoriaId) }} aria-label="Lecciones del curso">
+          {/* En pantallas angostas el índice se pliega para que la lección quede a la vista. */}
+          <button type="button" className="aula-indice-boton" aria-expanded={indiceAbierto} onClick={() => setIndiceAbierto(!indiceAbierto)}>
+            <span><strong>Contenido del curso</strong><small>{completadas} de {lecciones.length} lecciones{leccion && vista === 'leccion' ? ` · ahora: ${leccion.titulo}` : ''}</small></span>
+            <IconoAbajo className="aula-indice-flecha" />
+          </button>
+          <div className="aula-indice-lista">
           {datos.secciones.map((s) => (
             <div key={s.id}>
               <div className="aula-seccion">{s.orden}. {s.titulo}</div>
@@ -293,6 +351,7 @@ export default function Aula() {
               {finales.map((e) => <ItemEvaluacion key={e.id} e={e} />)}
             </div>
           )}
+          </div>
         </aside>
         <section>
           <div className="pestanas">

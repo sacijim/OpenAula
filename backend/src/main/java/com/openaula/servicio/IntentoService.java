@@ -259,7 +259,8 @@ public class IntentoService {
                                         ? r.getPuntajeObtenido().compareTo(r.getPregunta().getPuntaje()) >= 0 : null,
                                 r.getPuntajeObtenido(), r.getPregunta().getPuntaje(), r.isCalificada()))
                         .toList();
-        return new EvaluacionDto.Resultado(i.getId(), i.getEvaluacion().getId(), i.getEvaluacion().getTitulo(),
+        return new EvaluacionDto.Resultado(i.getId(), i.getEvaluacion().getId(), i.getEvaluacion().getCurso().getId(),
+                i.getEvaluacion().getTitulo(),
                 i.getEstudiante().getId(), i.getEstudiante().getNombre(), i.getInicio(), i.getFin(), i.getPuntaje(),
                 puntajeMaximo(i.getEvaluacion()), i.getPorcentaje(), i.getAprobado(), i.getEstado().name(), detalle);
     }

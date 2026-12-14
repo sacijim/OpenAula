@@ -1023,3 +1023,65 @@ main.inicio-seccion { padding-top: 28px; }
 .marca-hecho.evaluacion { border-color: var(--sol); background: var(--sol-suave); color: var(--aviso); border-radius: 8px; }
 .aula-leccion.actual .marca-hecho.evaluacion { border-width: 2px; }
 @media (max-width: 640px) { .leccion-navegacion { flex-direction: column; } .leccion-navegacion .boton { max-width: 100%; } }
+
+/* Aula: la columna de la lección nunca se ensancha por un texto o un bloque de código largo */
+.aula > section, .leccion-vista > * { min-width: 0; }
+.leccion-vista { grid-template-columns: minmax(0, 1fr); }
+.aula-indice-boton { display: none; }
+@media (max-width: 960px) {
+  .aula-indice { padding: 0; }
+  .aula-indice-boton {
+    display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px;
+    border: 0; background: none; font: inherit; text-align: left; color: var(--tinta); cursor: pointer;
+  }
+  .aula-indice-boton span { display: grid; gap: 2px; min-width: 0; }
+  .aula-indice-boton small { color: var(--tenue); font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .aula-indice-flecha { width: 18px; height: 18px; flex: none; transition: transform 0.2s; }
+  .aula-indice.abierto .aula-indice-flecha { transform: rotate(180deg); }
+  .aula-indice-lista { display: none; padding: 0 10px 10px; border-top: 1px solid var(--borde); }
+  .aula-indice.abierto .aula-indice-lista { display: block; }
+}
+
+/* Editor de contenido en pantallas angostas: el título ocupa el ancho y los botones bajan a su propia fila */
+@media (max-width: 640px) {
+  .seccion-cabecera, .leccion-fila { flex-wrap: wrap; }
+  .seccion-cabecera > :first-child, .leccion-fila > .leccion-info { flex: 1 1 100%; min-width: 0; }
+  .seccion-cabecera .grupo-iconos, .leccion-fila .grupo-iconos { flex: 1 1 100%; justify-content: flex-end; flex-wrap: wrap; }
+  .leccion-titulo { overflow-wrap: anywhere; }
+}
+
+/* Enlaces «volver» */
+.enlace-volver { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0; font: inherit; font-size: 0.86rem; cursor: pointer; }
+.acceso-caja .enlace-volver { margin-bottom: 18px; }
+
+/* Notificaciones en el celular: el panel ocupa el ancho de la pantalla en lugar de salirse por la izquierda */
+@media (max-width: 640px) {
+  .campana-panel { position: fixed; top: 70px; left: 12px; right: 12px; width: auto; max-width: none; }
+}
+.video-marco video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; }
+.video-portada {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px;
+  border: 0; background: radial-gradient(circle at 50% 40%, var(--menu-sobre), var(--menu)); color: var(--menu-texto);
+  font: inherit; font-weight: 600; text-align: center; cursor: pointer;
+}
+.video-play { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--sol); color: var(--tinta); }
+.video-play svg { width: 30px; height: 30px; }
+.video-portada:hover .video-play { transform: scale(1.06); }
+
+/* ---------- Ajustes del celular ---------- */
+@media (max-width: 640px) {
+  /* Espacio al final para que el búho flotante no tape la última tarjeta */
+  .contenido { padding-bottom: 104px; }
+  /* Catálogo: en pantallas angostas el buscador va solo; la escena del búho no cabe sin montarse */
+  .portal .escena-buho { display: none; }
+  .portal { padding: 0 20px; }
+}
+/* Página de inicio: en el celular el búho trepa más cerca de los libros para no salirse de la pantalla */
+@media (max-width: 960px) {
+  .buho-trepador.fase-trepando { transform: translate(-96%, 2%); animation-name: trepar-libros-cerca; }
+}
+@keyframes trepar-libros-cerca {
+  0%, 10% { transform: translate(-96%, 128%); }
+  85% { transform: translate(-96%, 8%); }
+  100% { transform: translate(-96%, 2%); }
+}
