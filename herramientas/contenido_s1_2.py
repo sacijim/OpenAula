@@ -11,7 +11,7 @@ SQL = json.load(open(captura("salidas_sql.json"), encoding="utf-8"))
 INFORMES = {
     1: dict(
         introduccion=[
-            "Este informe reúne los seis temas de la primera semana del proyecto OpenAula, una plataforma educativa web que permite administrar cursos, lecciones, evaluaciones y el avance de cada estudiante. La plataforma toma como referencia funcional a una academia virtual con roles de administrador, instructor y estudiante.",
+            "Este informe reúne los seis temas de la novena semana del proyecto OpenAula, una plataforma educativa web que permite administrar cursos, lecciones, evaluaciones y el avance de cada estudiante. La plataforma toma como referencia funcional a una academia virtual con roles de administrador, instructor y estudiante.",
             "Antes de escribir código es necesario entender cómo se organiza una aplicación web y preparar el entorno de trabajo. Por eso la semana comienza con la arquitectura cliente-servidor y continúa con la instalación del JDK, Apache NetBeans, Apache Maven, MySQL con MySQL Workbench y Node.js con React. Cada tema se explica con una analogía sencilla, los pasos de instalación y la forma de comprobar que la herramienta quedó lista.",
         ],
         temas=[
@@ -68,7 +68,7 @@ INFORMES = {
                 ("h2", "Atajos útiles"),
                 ("code", "F6            Ejecutar el proyecto principal\nShift + F6    Ejecutar el archivo actual\nCtrl + Space  Autocompletar código\nAlt + Shift + F  Dar formato al código\nCtrl + Shift + I Corregir importaciones"),
                 ("h2", "Aplicación en OpenAula"),
-                ("p", "NetBeans reconoce los proyectos Maven sin configuración adicional, por lo que el backend y el proyecto de práctica de la Semana 03 se abren directamente. Al ejecutar el backend, Spring Boot inicia un servidor Tomcat embebido y la API queda disponible en http://localhost:8080."),
+                ("p", "NetBeans reconoce los proyectos Maven sin configuración adicional, por lo que el backend y el proyecto de práctica de la Semana 11 se abren directamente. Al ejecutar el backend, Spring Boot inicia un servidor Tomcat embebido y la API queda disponible en http://localhost:8080."),
                 ("info",),
             ]),
             dict(n=4, titulo="Instalación de Apache Maven y comprensión de su funcionamiento", bloques=[
@@ -153,7 +153,7 @@ INFORMES = {
     ),
     2: dict(
         introduccion=[
-            "La segunda semana se dedica a la base de datos de OpenAula. Una buena base de datos es como los cimientos de un edificio: si están bien diseñados, todo lo que se construya encima será estable; si fallan, los errores aparecen en todas las pantallas.",
+            "La décima semana se dedica a la base de datos de OpenAula. Una buena base de datos es como los cimientos de un edificio: si están bien diseñados, todo lo que se construya encima será estable; si fallan, los errores aparecen en todas las pantallas.",
             "El informe parte de los fundamentos del modelo relacional, presenta el modelo entidad-relación de la plataforma, explica la creación de la base de datos y de sus veinte tablas con claves y restricciones, y termina con las consultas SQL de inserción, lectura, actualización y eliminación. Los resultados mostrados provienen de ejecutar los scripts del proyecto en MySQL.",
         ],
         temas=[
@@ -181,7 +181,7 @@ INFORMES = {
                 ("ul", [
                     "Seguridad: usuarios, roles, permisos y rol_permisos (tabla intermedia muchos a muchos).",
                     "Académico: categorias, cursos, curso_instructores (instructores colaboradores), secciones, lecciones y materiales.",
-                    "Aprendizaje: matriculas, lecciones_completadas (avance), certificados, anuncios y notificaciones.",
+                    "Aprendizaje: matriculas, lecciones_completadas (avance), certificados, pagos (compras de cursos), anuncios y notificaciones.",
                     "Evaluaciones: evaluaciones, preguntas, opciones, intentos y respuestas.",
                 ]),
                 ("h2", "Relaciones principales"),
@@ -194,6 +194,7 @@ INFORMES = {
                     "Un curso puede tener instructores colaboradores además del responsable: curso_instructores resuelve esa relación muchos a muchos con usuarios.",
                     "Un estudiante obtiene como máximo un certificado por curso (UNIQUE sobre curso_id y estudiante_id), identificado por un código único.",
                     "Cada usuario recibe muchas notificaciones; cada una guarda si ya fue leída.",
+                    "Un estudiante puede tener muchos pagos; cada pago corresponde a un curso y guarda el monto, el estado y el número de operación de Mercado Pago, que es único para que un mismo pago no se registre dos veces.",
                 ]),
                 ("fig", captura("diagrama_er_vertical.png"), "Modelo entidad-relación de OpenAula",
                  "También se entrega como imagen aparte en alta resolución. Generado con Graphviz a partir de la estructura real de la base de datos (herramientas/generar_er.py). PK indica clave primaria y FK clave foránea.", Cm(16)),
@@ -206,10 +207,12 @@ INFORMES = {
                 ("h2", "Organización de los scripts"),
                 ("p", "La estructura se guarda en archivos .sql dentro de la carpeta database del proyecto, para poder repetir la creación en cualquier equipo o servidor:"),
                 ("ul", [
-                    "01_schema.sql: crea la base de datos y las veinte tablas.",
+                    "01_schema.sql: crea la base de datos y las veintiuna tablas.",
                     "02_datos_iniciales.sql: inserta los tres roles, los diez permisos, la matriz de permisos por rol y las categorías base.",
                     "03_datos_demo.sql: datos de demostración para pruebas (no se usa en producción).",
                     "04_consultas_crud.sql: ejemplos de consultas de la semana.",
+                    "05_curso_completo.sql: los cuatro cursos completos incluidos, con sus lecciones y evaluaciones.",
+                    "06_pagos.sql: agrega el precio de los cursos y la tabla de pagos a una base de datos ya existente.",
                 ]),
                 ("h2", "Ejecución en MySQL Workbench"),
                 ("ol", [
@@ -276,7 +279,7 @@ INFORMES = {
             ]),
         ],
         conclusiones=[
-            "El modelo relacional permite guardar cada dato una sola vez y relacionarlo mediante claves. OpenAula se organiza en veinte tablas agrupadas en cuatro módulos: seguridad, académico, aprendizaje y evaluaciones.",
+            "El modelo relacional permite guardar cada dato una sola vez y relacionarlo mediante claves. OpenAula se organiza en veintiuna tablas agrupadas en cuatro módulos: seguridad, académico, aprendizaje y evaluaciones.",
             "Las restricciones PRIMARY KEY, FOREIGN KEY, UNIQUE y CHECK protegen la coherencia de los datos incluso si la aplicación falla, como se comprobó al intentar guardar un estado no permitido y una sección sin curso.",
             "Los scripts versionados en la carpeta database permiten recrear la base de datos en cualquier equipo y son los mismos que Docker utiliza en producción para inicializar MySQL.",
         ],

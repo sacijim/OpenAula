@@ -5,7 +5,7 @@ certs/
 # Compilados
 backend/target/
 backend/uploads/
-semana03-poo/target/
+semana11-poo/target/
 frontend/node_modules/
 frontend/dist/
 

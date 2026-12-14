@@ -6,7 +6,7 @@ Requisitos:  pip install python-docx playwright pillow  &&  python -m playwright
 Opcional:    LibreOffice (calcula los números de página del índice)
 
 Uso (desde la carpeta herramientas):
-    python generar_todo.py            -> infografías + 8 informes + manual
+    python generar_todo.py            -> infografías + 8 informes (semanas 09 a 16) + manual
     python generar_todo.py informes   -> solo los Word
 """
 import os
@@ -29,7 +29,7 @@ if __name__ == "__main__":
         generar_infografias.main()
     faltantes = set()
     for modulo, semana in TRABAJOS:
-        print(gi.generar(modulo, semana, f"Informe Semana {semana:02d}.docx"))
+        print(gi.generar(modulo, semana, f"Informe Semana {gi.numero(semana):02d}.docx"))
         faltantes.update(gi.FALTANTES)
     print(gi.generar("contenido_manual", 0, "Manual de usuario OpenAula.docx"))
     faltantes.update(gi.FALTANTES)

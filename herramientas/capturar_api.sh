@@ -15,7 +15,7 @@ paso() { # $1 = comando, $2 = archivo con el cuerpo
   if [ -s cuerpo.txt ]; then "$PY" -c "import json;print(json.dumps(json.load(open('cuerpo.txt',encoding='utf-8')),ensure_ascii=False,indent=2))"; fi
   rm -f cuerpo.txt; echo
 }
-A='-H "Authorization: Bearer $TOKEN"'; J='-H "Content-Type: application/json"'; U=http://localhost:8080/api/cursos
+A='-H "Authorization: Bearer $TOKEN"'; J='-H "Content-Type: application/json"'; U=${API_URL:-http://localhost:8080}/api/cursos
 paso "curl -X POST $U $A $J -d @curso.json" curso.json > "$OUT/api_crear_curso.txt"
 ID=$(grep -m1 -o '"id": [0-9]*' "$OUT/api_crear_curso.txt" | grep -o '[0-9]*')
 { paso "curl $U?texto=Spring $A"; paso "curl -X PUT $U/$ID $A $J -d @curso_editado.json" curso_editado.json; } > "$OUT/api_actualizar_curso.txt"

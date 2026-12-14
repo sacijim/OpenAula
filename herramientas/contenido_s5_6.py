@@ -7,8 +7,8 @@ FE = "frontend/src/"
 INFORMES = {
     5: dict(
         introduccion=[
-            "La quinta semana construye el frontend de OpenAula con React, la capa que el usuario ve y con la que interactúa. Si el backend es la cocina, el frontend es el salón del restaurante: debe ser claro, ordenado y llevar cada pedido al lugar correcto.",
-            "El informe explica la creación del proyecto con Vite, los conceptos de componentes, JSX, props y estado, el manejo de formularios, eventos y validaciones, y la navegación con React Router junto con el diseño de la interfaz. Las capturas corresponden a la aplicación en ejecución conectada al backend de la Semana 04.",
+            "La decimotercera semana construye el frontend de OpenAula con React, la capa que el usuario ve y con la que interactúa. Si el backend es la cocina, el frontend es el salón del restaurante: debe ser claro, ordenado y llevar cada pedido al lugar correcto.",
+            "El informe explica la creación del proyecto con Vite, los conceptos de componentes, JSX, props y estado, el manejo de formularios, eventos y validaciones, y la navegación con React Router junto con el diseño de la interfaz. Las capturas corresponden a la aplicación en ejecución conectada al backend de la Semana 12.",
         ],
         temas=[
             dict(n=1, titulo="Introducción a React y creación del proyecto", bloques=[
@@ -68,7 +68,7 @@ INFORMES = {
                 ("p", "React Router cambia de pantalla sin recargar la página, como un ascensor que lleva a cada piso sin salir del edificio. Algunas plantas piden credencial: las rutas se envuelven en el componente RutaProtegida, que revisa la sesión y los permisos del usuario."),
                 ("code", fragmento(FE + "App.jsx", "<Route path=\"/login\"", "<Route path=\"/matriculas\"")),
                 ("p", "No todas las rutas piden sesión. La página de inicio (/), el temario público de cada curso (/explorar/:id) y la verificación de certificados (/verificar) están abiertas a cualquier visitante, para que una persona vea qué cursos hay antes de crear su cuenta. Una dirección que no existe muestra la página «no encontrada», con o sin sesión."),
-                ("fig", captura("inicio.png"), "Página de inicio para visitantes", "Muestra los cursos publicados, cómo funciona la plataforma y un buscador de certificados. Búho trepa por la pila de libros y da consejos."),
+                ("fig", captura("inicio.png"), "Página de inicio para visitantes", "Muestra los cursos publicados, cómo funciona la plataforma y un buscador de certificados. Koda, el búho, trepa por la pila de libros y da consejos."),
                 ("fig", captura("curso_publico.png"), "Temario público de un curso", "El visitante ve secciones, lecciones y duración; el contenido de las lecciones solo se ve con matrícula."),
                 ("h2", "La dirección guarda lo que se ve"),
                 ("p", "En el aula, la lección abierta, la evaluación elegida y la pestaña activa se guardan en la consulta de la dirección (?leccion=105). Así el botón «atrás» del navegador vuelve a la lección anterior, y recargar la página o compartir el enlace abre exactamente lo mismo. El hook useSearchParams de React Router lee y escribe esos valores; el editor de cursos hace lo mismo con su pestaña (?pestana=contenido)."),
@@ -82,16 +82,16 @@ INFORMES = {
                     "Dos diseños a elegir al pie del menú: Plano y metro (azul, con cuadrícula de fondo) y Bosque (verdes y ocres). Los colores son variables CSS por diseño, de modo que ningún componente escribe colores fijos; la elección se recuerda en el navegador.",
                     "Menú lateral dibujado como una línea: cada opción es una estación y la actual aparece resaltada.",
                     "Fuentes Bricolage Grotesque para los títulos y Figtree para el texto, incluidas en el propio sitio, sin pedir nada a servicios externos.",
-                    "Ilustraciones propias en SVG: la portada de cada curso según su categoría, la pila de libros y la mascota Búho.",
+                    "Ilustraciones propias en SVG: la portada de cada curso según su categoría, la pila de libros y la mascota Koda.",
                     "Tablas con encabezados discretos, acciones mediante íconos con texto de ayuda y ventanas modales para crear y editar sin abandonar la página.",
                     "Diseño adaptable: en el celular el menú lateral se abre con el botón de menú, las tablas se convierten en fichas y el índice del curso se pliega para que la lección quede a la vista.",
                     "Campana de notificaciones con contador en la barra superior y botón para volver arriba en páginas largas.",
                 ]),
-                ("h2", "Búho, la mascota animada"),
-                ("p", "Búho es un dibujo vectorial propio hecho con formas SVG (cuerpo, ojos, párpados, alas, pico y patas). Cada parte tiene una clase y las animaciones se escriben solo con CSS: respira y parpadea en reposo, salta, trepa moviendo alas y patas, piensa mirando hacia arriba, saluda con un ala y abre el pico mientras «habla». Sus pupilas siguen al puntero. Si la persona pidió a su sistema reducir las animaciones, Búho queda inmóvil."),
+                ("h2", "Koda, la mascota animada"),
+                ("p", "Koda es un búho: un dibujo vectorial propio hecho con formas SVG (cuerpo, ojos, párpados, alas, pico y patas). Cada parte tiene una clase y las animaciones se escriben solo con CSS: respira y parpadea en reposo, salta, trepa moviendo alas y patas, piensa mirando hacia arriba, saluda con un ala y abre el pico mientras «habla». Sus pupilas siguen al puntero. Si la persona pidió a su sistema reducir las animaciones, Koda queda inmóvil."),
                 ("code", fragmento(FE + "componentes/Mascota.jsx", "export default function Buhito(", "    <svg ref={svg}")),
                 ("code", fragmento(FE + "estilos.css", "@keyframes m-salto {", "  100% { transform: none; }") + "\n}"),
-                ("p", "En la plataforma, Búho espera abajo a la derecha y da saltitos de vez en cuando. Al abrir el asistente trepa por el borde del panel y se posa encima; mientras espera la respuesta pone cara de pensar y, cuando llega, mueve el pico mientras el texto aparece letra por letra."),
+                ("p", "En la plataforma, Koda espera abajo a la derecha y da saltitos de vez en cuando. Al abrir el asistente trepa por el borde del panel y se posa encima; mientras espera la respuesta pone cara de pensar y, cuando llega, mueve el pico mientras el texto aparece letra por letra."),
                 ("fig", captura("aula_movil.png"), "Aula en el celular: índice del curso plegado y desplegado", None),
                 ("p", "El componente Trayecto dibuja el avance: recibe el porcentaje y el número de lecciones, y pinta una estación por lección. Además declara role=\"progressbar\" para que un lector de pantalla anuncie el porcentaje."),
                 ("code", fragmento(FE + "componentes/Trayecto.jsx", "export function Trayecto({", "    </div>") + "\n  );\n}"),
@@ -117,7 +117,7 @@ INFORMES = {
     ),
     6: dict(
         introduccion=[
-            "La sexta semana une las dos mitades del proyecto: el frontend en React y el backend en Spring Boot. Hasta aquí cada capa funcionaba por separado; ahora el salón y la cocina del restaurante trabajan juntos y cada pedido llega, se procesa y vuelve con su respuesta.",
+            "La decimocuarta semana une las dos mitades del proyecto: el frontend en React y el backend en Spring Boot. Hasta aquí cada capa funcionaba por separado; ahora el salón y la cocina del restaurante trabajan juntos y cada pedido llega, se procesa y vuelve con su respuesta.",
             "Se explica cómo React se comunica con la API mediante Axios y cómo se implementa el CRUD completo desde la interfaz, con confirmaciones, avisos y manejo de errores.",
         ],
         temas=[

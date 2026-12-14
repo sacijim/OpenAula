@@ -22,7 +22,7 @@ openaula/
 ├── database/        Scripts SQL (01 estructura, 02 datos iniciales, 03 demostración, 04 consultas)
 ├── backend/         API REST con Spring Boot
 ├── frontend/        Interfaz con React
-├── semana03-poo/    Práctica de Java y programación orientada a objetos
+├── semana11-poo/    Práctica de Java y programación orientada a objetos
 ├── nginx/           Puerta de entrada HTTPS (reparte entre React y la API)
 ├── scripts/         Certificados HTTPS y publicación en el servidor (actualizar_servidor.sh)
 ├── docker-compose.yml

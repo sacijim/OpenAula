@@ -1,9 +1,9 @@
-$ curl -X POST http://localhost:8080/api/cursos -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d @curso.json
+$ curl -X POST http://localhost:8090/api/cursos -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d @curso.json
 # curso.json:
 {"titulo":"Spring Boot básico","nivel":"INTERMEDIO","duracionMin":120,"categoriaId":1,"etiquetas":"spring, java"}
 HTTP 201
 {
-  "id": 100,
+  "id": 105,
   "titulo": "Spring Boot básico",
   "descripcion": null,
   "objetivos": null,
@@ -20,7 +20,7 @@ HTTP 201
   "categoria": "Programación",
   "instructorId": 2,
   "instructor": "Carla Mendoza Ríos",
-  "creadoEn": "2026-12-11T21:13:31.3818898",
+  "creadoEn": "2026-12-14T00:34:29.9657902",
   "publicadoEn": null,
   "matriculas": 0,
   "lecciones": 0,
@@ -31,6 +31,7 @@ HTTP 201
   "disponibleHasta": null,
   "finalizado": false,
   "portadaSubida": false,
-  "colaboradores": []
+  "colaboradores": [],
+  "precio": 0
 }
 

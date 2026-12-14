@@ -1,7 +1,7 @@
-$ curl -X POST http://localhost:8080/api/cursos/3/publicar -H "Authorization: Bearer $TOKEN_ADMIN"
+$ curl -X POST http://localhost:8090/api/cursos/3/publicar -H "Authorization: Bearer $TOKEN_ADMIN"
 HTTP 409
 {
-  "fecha": "2026-12-11T21:13:34.8077318",
+  "fecha": "2026-12-14T00:34:32.5017519",
   "estado": 409,
   "mensaje": "El curso necesita al menos una lección",
   "errores": null

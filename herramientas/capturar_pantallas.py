@@ -242,6 +242,17 @@ def capturar_aula_movil(navegador, curso, clases):
     print("ok aula_movil.png")
 
 
+def capturar_curso_pago(navegador):
+    """Ficha de un curso de pago vista por un estudiante no matriculado (Luis, id 5)."""
+    with urllib.request.urlopen(API + "/api/publico/cursos") as r:
+        curso = next(c for c in json.loads(r.read().decode("utf-8")) if c["titulo"] == "APIs REST con Spring Boot y MySQL")["id"]
+    contexto, pagina = abrir(navegador, 5, f"/catalogo/{curso}")
+    pagina.wait_for_timeout(800)
+    pagina.screenshot(path=os.path.join(SALIDA, "curso_pago.png"))
+    print("ok curso_pago.png")
+    contexto.close()
+
+
 def capturar_publicado(navegador, url):
     """El sitio publicado en Internet, tal como lo ve cualquier visitante (sin iniciar sesión)."""
     contexto = navegador.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, locale="es-PE")
@@ -294,6 +305,7 @@ def main():
             print("ok", archivo)
             contexto.close()
         capturar_curso_java(navegador, curso_java, clases)
+        capturar_curso_pago(navegador)
         if os.environ.get("PUBLICADO"):
             capturar_publicado(navegador, os.environ["PUBLICADO"])
         capturar_editor(navegador)

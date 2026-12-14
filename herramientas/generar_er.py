@@ -27,7 +27,7 @@ MODULOS = [
     ("Académico", "#0F9A80", "#DDF5EF",
      ["categorias", "cursos", "curso_instructores", "secciones", "lecciones", "materiales"]),
     ("Aprendizaje", "#D9661F", "#FDEBDD",
-     ["matriculas", "lecciones_completadas", "certificados", "anuncios", "notificaciones"]),
+     ["matriculas", "lecciones_completadas", "certificados", "pagos", "anuncios", "notificaciones"]),
     ("Evaluaciones", "#6B4FD8", "#EEEAFD", ["evaluaciones", "preguntas", "opciones", "intentos", "respuestas"]),
 ]
 
@@ -94,8 +94,8 @@ def main():
     imagen = Image.open(png)
     vertical = imagen.rotate(90, expand=True) if imagen.width > imagen.height * 1.2 else imagen
     vertical.save(os.path.join(CAPTURAS, "diagrama_er_vertical.png"))
-    # El informe de la Semana 02 anuncia el diagrama "como imagen aparte": se copia a la entrega.
-    entrega = os.path.join(AQUI, "..", "ENTREGABLES", "Semana02")
+    # El informe de la Semana 10 anuncia el diagrama "como imagen aparte": se copia a la entrega.
+    entrega = os.path.join(AQUI, "..", "ENTREGABLES", "Semana10")
     if os.path.isdir(entrega):
         shutil.copyfile(png, os.path.join(entrega, "Diagrama entidad relacion.png"))
     print(f"{len(por_tabla)} tablas, {len({(t, r) for t, _, r in relaciones})} relaciones -> {png}")

@@ -17,7 +17,7 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
 sys.path.insert(0, os.path.dirname(__file__))
-from infografias_datos import SEMANAS  # noqa: E402
+from infografias_datos import SEMANAS, numero  # noqa: E402
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # carpeta OPENAULA
 PLANTILLA = os.path.join(BASE, "RECURSOS", "TARIKU FINAL RSU - con anexos - copia.docx")
@@ -90,7 +90,7 @@ def preparar_caratula(doc, semana):
     ps = doc.paragraphs
     ps[12].runs[0].text = CURSO
     titulo = ps[13]
-    run = titulo.add_run(f"INFORME DE LA SEMANA {semana:02d}" if semana else "MANUAL DE USUARIO")
+    run = titulo.add_run(f"INFORME DE LA SEMANA {numero(semana):02d}" if semana else "MANUAL DE USUARIO")
     run.bold = True
     run.font.name = FUENTE
     sub = copy.deepcopy(titulo._element)
@@ -225,7 +225,7 @@ class Escritor:
             elif tipo == "fig":
                 self.figura_img(b[1], b[2], b[3] if len(b) > 3 else None, b[4] if len(b) > 4 else None)
             elif tipo == "info":
-                self.figura_img(os.path.join(ENTREGABLES, f"Semana{semana:02d}", "Infografias", f"S{semana:02d}_T{tema}.png"),
+                self.figura_img(os.path.join(ENTREGABLES, f"Semana{numero(semana):02d}", "Infografias", f"S{numero(semana):02d}_T{tema}.png"),
                                 f"Infografía del tema {tema}", "Elaboración propia.", Cm(11.5))
             else:
                 raise ValueError(tipo)
@@ -321,7 +321,7 @@ def referencias(esc, refs):
 
 
 def generar(modulo, semana, archivo):
-    carpeta = os.path.join(ENTREGABLES, f"Semana{semana:02d}" if semana else "Semana08")
+    carpeta = os.path.join(ENTREGABLES, f"Semana{numero(semana):02d}" if semana else f"Semana{numero(8):02d}")
     os.makedirs(carpeta, exist_ok=True)
     ruta = os.path.join(carpeta, archivo)
     datos = importlib.import_module(modulo).INFORMES[semana]

@@ -5,7 +5,7 @@ from fuente import captura
 INFORMES = {
     0: dict(
         introduccion=[
-            "OpenAula es una plataforma educativa web para organizar cursos en línea. Los instructores crean cursos con secciones, lecciones, materiales y evaluaciones; los estudiantes se matriculan, estudian a su ritmo y rinden evaluaciones; y los administradores gestionan a las personas, los permisos y la publicación de los cursos.",
+            "OpenAula es una plataforma educativa web para organizar cursos en línea. Los instructores crean cursos con secciones, lecciones, materiales y evaluaciones; los estudiantes se matriculan (o compran los cursos de pago), estudian a su ritmo con la ayuda de Koda, el búho asistente, y rinden evaluaciones; y los administradores gestionan a las personas, los permisos, los pagos y la publicación de los cursos.",
             "Este manual explica, paso a paso, cómo usar la plataforma según el rol de cada persona. Solo se necesita un navegador actualizado (Chrome, Edge, Firefox o Safari) y una cuenta de Google o de Microsoft. OpenAula está publicada en https://openaula.cieker.xyz y también funciona en el celular.",
         ],
         temas=[
@@ -66,6 +66,13 @@ INFORMES = {
                 ("h2", "Matrículas"),
                 ("p", "En Académico > Matrículas se ven todas las inscripciones con su avance. Con Matricular estudiante se inscribe a una persona escribiendo su correo, y con Anular se retira su acceso a un curso."),
                 ("fig", captura("matriculas.png"), "Administración de matrículas", None),
+                ("h2", "Precios y pagos"),
+                ("p", "Un curso es gratuito cuando su precio es 0. Para cobrarlo, el administrador escribe el precio en soles en el campo Precio (S/) de Datos generales; el estudiante lo paga con Mercado Pago antes de matricularse y la matrícula se crea sola cuando el pago queda aprobado."),
+                ("ul", [
+                    "En Académico > Pagos se ven todas las compras con su fecha, estudiante, curso, monto, estado (Pendiente, Aprobado o Rechazado) y el número de operación de Mercado Pago.",
+                    "Un pago pendiente se actualiza solo cuando Mercado Pago avisa a la plataforma; no hace falta confirmarlo a mano.",
+                    "Para activar los cobros, quien administra el servidor configura el token de acceso de Mercado Pago (variable MP_ACCESS_TOKEN) y registra en Mercado Pago la dirección de avisos de la plataforma. Mientras no esté configurado, la ficha del curso indica que los pagos todavía no están disponibles.",
+                ]),
                 ("h2", "Certificados"),
                 ("p", "Los certificados se emiten solos cuando un estudiante completa todas las lecciones de un curso y aprueba sus evaluaciones. En Académico > Certificados se consultan por estudiante, correo, código o curso."),
                 ("ol", [
@@ -125,6 +132,14 @@ INFORMES = {
                     "Pulsar Ver curso para revisar la descripción, los objetivos, los requisitos y el temario.",
                     "Pulsar Matricularme. El curso aparece en Mis cursos. Solo las cuentas de estudiante se matriculan.",
                 ]),
+                ("h2", "Comprar un curso de pago"),
+                ("p", "Las tarjetas del catálogo muestran Gratis o el precio del curso (por ejemplo, S/ 5.00)."),
+                ("ol", [
+                    "En la ficha del curso pulsar Comprar por S/ y el precio.",
+                    "La plataforma abre la página de pago de Mercado Pago. Pagar con alguno de los medios que ofrece Mercado Pago, por ejemplo una tarjeta; OpenAula no ve ni guarda los datos de pago.",
+                    "Al terminar, Mercado Pago devuelve a OpenAula, que consulta el pago: con ¡Compra confirmada! el curso ya está en Mis cursos. Si el pago sigue en revisión, llega un aviso a la campana cuando se apruebe; si se rechazó, no hay ningún cobro y se puede intentar otra vez.",
+                ]),
+                ("fig", captura("curso_pago.png"), "Ficha de un curso de pago", "En el equipo de desarrollo no hay token de Mercado Pago, por eso el botón aparece desactivado con el aviso correspondiente."),
                 ("fig", captura("catalogo.png"), "Catálogo de cursos", None),
                 ("h2", "Racha y ranking semanal"),
                 ("p", "En Mis cursos, Tu racha cuenta los días seguidos con estudio: suma un día al completar una lección o empezar una evaluación. El Ranking de la semana muestra a las cinco personas estudiantes con más días de estudio desde el lunes, con el nombre abreviado."),
@@ -162,10 +177,10 @@ INFORMES = {
                 ]),
                 ("fig", captura("certificado.png"), "Certificado y su verificación", None),
             ]),
-            dict(n=5, titulo="5. Búho, el asistente de estudio", bloques=[
-                ("p", "El búho de la esquina inferior derecha abre un asistente de inteligencia artificial. Explica conceptos de la lección abierta, sugiere qué cursos seguir y en qué orden, y resuelve dudas sobre el uso de la plataforma según el rol. Al abrirlo, Búho trepa hasta el panel; mientras prepara la respuesta pone cara de pensar y, al responder, el texto aparece letra por letra. Desde una lección, Preguntar al búho lo abre con esa lección como tema."),
+            dict(n=5, titulo="5. Koda, el asistente de estudio", bloques=[
+                ("p", "Koda, el búho de la esquina inferior derecha, abre un asistente de inteligencia artificial. Explica conceptos de la lección abierta, sugiere qué cursos seguir y en qué orden, informa qué cursos son de pago y resuelve dudas sobre el uso de la plataforma según el rol. Al abrirlo, Koda trepa hasta el panel; mientras prepara la respuesta pone cara de pensar y, al responder, el texto aparece letra por letra. Desde una lección, Preguntar a Koda lo abre con esa lección como tema."),
                 ("ol", [
-                    "Pulsar el botón del búho.",
+                    "Pulsar el botón de Koda.",
                     "Elegir una de las preguntas sugeridas o escribir la duda.",
                     "Cerrar el panel con la equis o con la tecla Escape.",
                 ]),
@@ -191,6 +206,8 @@ INFORMES = {
                     "La portada debe ser una imagen PNG, JPG o WEBP: el archivo no es una imagen real o supera los 5 MB.",
                     "El curso finalizó: pasó la fecha Disponible hasta; el contenido se puede revisar, pero ya no se registra avance.",
                     "No aparece mi certificado: falta completar alguna lección o aprobar alguna evaluación, o hay un ensayo esperando calificación.",
+                    "Este curso es de pago: cómpralo para matricularte: el curso tiene precio; usar Comprar en su ficha.",
+                    "Los pagos todavía no están disponibles: el servidor aún no tiene configurado Mercado Pago; consultar con un administrador.",
                 ]),
             ]),
         ],

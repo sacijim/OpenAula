@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: maven
-    directories: ["/backend", "/semana03-poo"]
+    directories: ["/backend", "/semana11-poo"]
     schedule: { interval: weekly }
     groups:
       menores: { update-types: ["minor", "patch"] }

@@ -1,6 +1,15 @@
 # -*- coding: utf-8 -*-
 """Contenido de las infografías: una por cada tema de la guía de actividades."""
 
+# Los temas se numeran 1 a 8 según la guía; en las entregas son las semanas 9 a 16 del ciclo.
+DESPLAZAMIENTO = 8
+
+
+def numero(semana):
+    """Número de semana que se muestra en las entregas (1 -> 9 ... 8 -> 16)."""
+    return semana + DESPLAZAMIENTO
+
+
 SEMANAS = {
     1: "Fundamentos y configuración del entorno",
     2: "Diseño y creación de la base de datos",
@@ -116,7 +125,7 @@ TEMAS = [
              ("Aprendizaje", "matriculas, lecciones_completadas y certificados: quién estudia qué, cuánto avanzó y qué terminó."),
              ("Evaluaciones", "evaluaciones, preguntas, opciones, intentos y respuestas: los exámenes y sus notas."),
              ("Comunicación", "anuncios del instructor y notificaciones personales de cada usuario."),
-             ("20 tablas", "Relacionadas con claves foráneas y reglas ON DELETE para mantener la coherencia."),
+             ("21 tablas", "Relacionadas con claves foráneas y reglas ON DELETE para mantener la coherencia."),
          ],
          codigo=("Cadena principal", "categoria 1--N curso\ncurso     1--N seccion 1--N leccion\nleccion   1--N material\nusuario   1--N matricula N--1 curso"),
          recuerda=["Primero el modelo, después el SQL.", "Cada entidad se vuelve una tabla.", "Las líneas del diagrama son claves foráneas."]),
@@ -220,11 +229,11 @@ TEMAS = [
              ("Crear", "En NetBeans: File > New Project > Java with Maven > Java Application."),
              ("src/main/java", "Código fuente organizado en paquetes (com.openaula.poo)."),
              ("src/test/java", "Pruebas automáticas del proyecto."),
-             ("groupId y artifactId", "Identifican el proyecto: com.openaula / semana03-poo."),
+             ("groupId y artifactId", "Identifican el proyecto: com.openaula / semana11-poo."),
              ("target/", "Carpeta donde Maven deja las clases compiladas y el .jar."),
              ("Ejecutar", "mvn package genera el .jar; java -jar lo ejecuta."),
          ],
-         codigo=("Estructura", "semana03-poo/\n├─ pom.xml\n└─ src/main/java/com/openaula/poo/\n   ├─ App.java   ├─ Persona.java\n   ├─ Curso.java └─ Estudiante.java"),
+         codigo=("Estructura", "semana11-poo/\n├─ pom.xml\n└─ src/main/java/com/openaula/poo/\n   ├─ App.java   ├─ Persona.java\n   ├─ Curso.java └─ Estudiante.java"),
          recuerda=["La estructura la impone Maven, no el programador.", "El pom fija la versión de Java (release 21).", "target/ se regenera; no se sube al repositorio."]),
 
     # ------------------------------------------------------------------ SEMANA 4
@@ -382,7 +391,7 @@ TEMAS = [
              ("Link y NavLink", "Enlaces internos; NavLink resalta la opción activa del menú."),
              ("useParams y useSearchParams", "Leen la ruta y la consulta (?leccion=): «atrás» y recargar llevan al mismo lugar."),
              ("Plantilla", "Menú lateral y barra superior comunes; el contenido cambia con <Outlet />."),
-             ("Diseño", "Dos diseños a elegir, ilustraciones propias en SVG y la mascota Búho animada solo con CSS."),
+             ("Diseño", "Dos diseños a elegir, ilustraciones propias en SVG y Koda, la mascota animada solo con CSS."),
          ],
          codigo=("App.jsx (fragmento)", "<Route path=\"/cursos/:id\" element={\n  <RutaProtegida permisos={['CURSOS_CREAR']}>\n    <CursoEditor />\n  </RutaProtegida>} />"),
          recuerda=["Usa Link, no <a>, para rutas internas.", "Las rutas protegidas en React son ayuda visual; la seguridad real está en el backend.", "Mantén un diseño consistente."]),
@@ -531,21 +540,21 @@ TEMAS = [
              ("Instructor", "Cursos, lecciones con formato, materiales, evaluaciones, anuncios y estadísticas."),
              ("Estudiante", "Catálogo, aula con video, apuntes y descargas, cuestionarios y certificados."),
              ("Calificación", "Revisión de ensayos y consulta de resultados por curso."),
-             ("Búho y problemas", "El asistente de estudio y qué hacer ante una cuenta desactivada o intentos agotados."),
+             ("Koda y problemas", "Koda, el asistente de estudio, y qué hacer ante una cuenta desactivada o intentos agotados."),
          ],
-         codigo=("Estructura del manual", "1. Ingreso       2. Administrador\n3. Instructor    4. Estudiante\n5. Búho          6. Problemas frecuentes"),
+         codigo=("Estructura del manual", "1. Ingreso       2. Administrador\n3. Instructor    4. Estudiante\n5. Koda          6. Problemas frecuentes"),
          recuerda=["Escrito para el usuario, no para el programador.", "Una captura por paso importante.", "Lenguaje simple y directo."]),
     dict(semana=8, n=8, titulo="Entrega del código fuente",
          idea="El código se entrega organizado, documentado y sin secretos, para que cualquier persona pueda ejecutarlo siguiendo el README.",
          analogia="Es entregar las llaves y los planos de la casa: todo ordenado y rotulado para que el nuevo dueño no se pierda.",
          bloques=[
-             ("database/", "Scripts SQL de estructura, datos iniciales, demostración y el curso completo de Java."),
+             ("database/", "Scripts SQL de estructura, datos iniciales, demostración, los cuatro cursos completos y la tabla de pagos."),
              ("backend/", "Proyecto Maven de Spring Boot con su Dockerfile."),
              ("frontend/", "Proyecto React con Vite y la configuración de Tomcat."),
-             ("semana03-poo/", "Proyecto Maven de práctica de programación orientada a objetos."),
+             ("semana11-poo/", "Proyecto Maven de práctica de programación orientada a objetos."),
              ("Raíz", "docker-compose.yml, nginx/, scripts/, .env.example y README.md."),
              ("Excluido", ".env, certificados, node_modules y target/ no se entregan."),
          ],
-         codigo=("Estructura", "openaula/\n├─ backend/    ├─ frontend/\n├─ database/   ├─ semana03-poo/\n├─ nginx/      ├─ scripts/\n├─ docker-compose.yml\n└─ README.md   └─ .env.example"),
+         codigo=("Estructura", "openaula/\n├─ backend/    ├─ frontend/\n├─ database/   ├─ semana11-poo/\n├─ nginx/      ├─ scripts/\n├─ docker-compose.yml\n└─ README.md   └─ .env.example"),
          recuerda=["README con pasos claros de instalación.", "Sin contraseñas ni claves en el código.", "Comentarios que explican el porqué."]),
 ]

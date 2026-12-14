@@ -8,7 +8,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(__file__))
-from infografias_datos import SEMANAS, TEMAS  # noqa: E402
+from infografias_datos import SEMANAS, TEMAS, numero  # noqa: E402
 
 AUTOR = "Maricielo Sarai Cerrón Villar"
 CURSO = "Taller VIII: Desarrollo de Aplicaciones II"
@@ -104,13 +104,13 @@ def pagina(t):
 <footer class="pie">
   <div><span class="mono">Autoría</span><strong>{AUTOR}</strong></div><div><span class="mono">Curso</span><strong>{CURSO}</strong></div>
   <div><span class="mono">Universidad</span><strong>Peruana Los Andes, 2026</strong></div>
-  <div><span class="mono">Semana</span><strong>{t['semana']:02d}</strong></div><div><span class="mono">Tema</span><strong>{t['n']}</strong></div>
+  <div><span class="mono">Semana</span><strong>{numero(t['semana']):02d}</strong></div><div><span class="mono">Tema</span><strong>{t['n']}</strong></div>
 </footer>
 </body></html>"""
 
 
 def nombre_archivo(t):
-    return f"S{t['semana']:02d}_T{t['n']}.png"
+    return f"S{numero(t['semana']):02d}_T{t['n']}.png"
 
 
 def main(solo=None):
@@ -134,7 +134,7 @@ def main(solo=None):
             }""")
             if info["finContenido"] > info["inicioPie"] - 16 or info["desbordes"]:
                 problemas.append((nombre_archivo(t), info))
-            carpeta = os.path.join(SALIDA_BASE, f"Semana{t['semana']:02d}", "Infografias")
+            carpeta = os.path.join(SALIDA_BASE, f"Semana{numero(t['semana']):02d}", "Infografias")
             os.makedirs(carpeta, exist_ok=True)
             hoja.screenshot(path=os.path.join(carpeta, nombre_archivo(t)), full_page=False)
         navegador.close()

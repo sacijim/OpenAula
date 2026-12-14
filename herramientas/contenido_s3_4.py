@@ -2,15 +2,15 @@
 """Contenido de los informes de las semanas 03 y 04."""
 from fuente import fragmento, salida
 
-POO = "semana03-poo/src/main/java/com/openaula/poo/"
+POO = "semana11-poo/src/main/java/com/openaula/poo/"
 BE = "backend/src/main/java/com/openaula/"
 SALIDA_POO = salida("salida_poo.txt")
 
 INFORMES = {
     3: dict(
         introduccion=[
-            "La tercera semana se centra en el lenguaje Java, que es la base del backend de OpenAula. Antes de usar Spring Boot conviene dominar los conceptos con los que está construido: clases, objetos, encapsulamiento, herencia, polimorfismo, colecciones y excepciones.",
-            "Para practicar se desarrolló el proyecto Maven semana03-poo, un programa de consola que modela una versión simplificada de la plataforma: personas, estudiantes, instructores, cursos y lecciones. Todo el código citado en este informe pertenece a ese proyecto y la salida mostrada se obtuvo al ejecutarlo.",
+            "La undécima semana se centra en el lenguaje Java, que es la base del backend de OpenAula. Antes de usar Spring Boot conviene dominar los conceptos con los que está construido: clases, objetos, encapsulamiento, herencia, polimorfismo, colecciones y excepciones.",
+            "Para practicar se desarrolló el proyecto Maven semana11-poo, un programa de consola que modela una versión simplificada de la plataforma: personas, estudiantes, instructores, cursos y lecciones. Todo el código citado en este informe pertenece a ese proyecto y la salida mostrada se obtuvo al ejecutarlo.",
         ],
         temas=[
             dict(n=1, titulo="Fundamentos de programación con Java", bloques=[
@@ -88,19 +88,19 @@ INFORMES = {
                 ("h2", "Crear el proyecto"),
                 ("ol", [
                     "En NetBeans: File > New Project > Java with Maven > Java Application.",
-                    "Nombre del proyecto: semana03-poo; Group Id: com.openaula; paquete: com.openaula.poo.",
+                    "Nombre del proyecto: semana11-poo; Group Id: com.openaula; paquete: com.openaula.poo.",
                     "NetBeans crea el archivo pom.xml y la estructura estándar de carpetas.",
                     "Crear las clases dentro de src/main/java/com/openaula/poo.",
                     "Ejecutar con Run Project (F6) o, desde la terminal, con mvn package y java -jar.",
                 ]),
                 ("h2", "Estructura estándar"),
                 ("p", "Maven impone la misma estructura en todos los proyectos, como una casa construida con planos estándar en la que cualquier electricista sabe dónde está el tablero:"),
-                ("code", "semana03-poo/\n├── pom.xml\n└── src/main/java/com/openaula/poo/\n    ├── App.java\n    ├── Persona.java\n    ├── Estudiante.java\n    ├── Instructor.java\n    ├── Curso.java\n    ├── Leccion.java\n    └── CupoAgotadoException.java"),
+                ("code", "semana11-poo/\n├── pom.xml\n└── src/main/java/com/openaula/poo/\n    ├── App.java\n    ├── Persona.java\n    ├── Estudiante.java\n    ├── Instructor.java\n    ├── Curso.java\n    ├── Leccion.java\n    └── CupoAgotadoException.java"),
                 ("h2", "El archivo pom.xml"),
-                ("code", fragmento("semana03-poo/pom.xml", "<groupId>com.openaula</groupId>", "<exec.mainClass>")),
+                ("code", fragmento("semana11-poo/pom.xml", "<groupId>com.openaula</groupId>", "<exec.mainClass>")),
                 ("p", "La propiedad maven.compiler.release fija la versión 21 de Java y el complemento maven-jar-plugin indica la clase principal, para que el archivo .jar se pueda ejecutar directamente."),
                 ("h2", "Ejecución y resultado"),
-                ("code", "mvn package\njava -jar target/semana03-poo-1.0.0.jar"),
+                ("code", "mvn package\njava -jar target/semana11-poo-1.0.0.jar"),
                 ("p", "La salida obtenida al ejecutar el programa muestra el catálogo con la duración calculada, la excepción controlada cuando se agota el cupo, el polimorfismo en la descripción de cada persona y la validación del encapsulamiento:"),
                 ("code", SALIDA_POO),
                 ("info",),
@@ -121,7 +121,7 @@ INFORMES = {
     ),
     4: dict(
         introduccion=[
-            "La cuarta semana construye el backend de OpenAula con Spring Boot. El backend es la cocina del restaurante: recibe los pedidos del frontend, decide si se pueden atender, consulta la base de datos y devuelve la respuesta en formato JSON.",
+            "La duodécima semana construye el backend de OpenAula con Spring Boot. El backend es la cocina del restaurante: recibe los pedidos del frontend, decide si se pueden atender, consulta la base de datos y devuelve la respuesta en formato JSON.",
             "El informe recorre los ocho temas de la guía: la creación del proyecto, su estructura por capas, las entidades conectadas a MySQL, los repositorios, los servicios con las reglas de negocio, los controladores REST, las operaciones CRUD y, finalmente, la validación de datos, el manejo de errores y las pruebas de la API. El código citado se extrae directamente del proyecto y las respuestas mostradas se obtuvieron al probar la API en ejecución.",
         ],
         temas=[
@@ -176,7 +176,7 @@ INFORMES = {
                     "@ElementCollection: guarda en la tabla lecciones_completadas los identificadores de las lecciones terminadas por cada matrícula.",
                 ]),
                 ("h2", "Conexión con MySQL"),
-                ("p", "La dependencia mysql-connector-j aporta el controlador JDBC y las propiedades spring.datasource indican dirección, usuario y contraseña. Con spring.jpa.hibernate.ddl-auto=validate Hibernate no modifica las tablas: solo comprueba al arrancar que coinciden con las entidades. La estructura la definen los scripts SQL de la Semana 02, que siguen siendo la única fuente de verdad."),
+                ("p", "La dependencia mysql-connector-j aporta el controlador JDBC y las propiedades spring.datasource indican dirección, usuario y contraseña. Con spring.jpa.hibernate.ddl-auto=validate Hibernate no modifica las tablas: solo comprueba al arrancar que coinciden con las entidades. La estructura la definen los scripts SQL de la Semana 10, que siguen siendo la única fuente de verdad."),
                 ("info",),
             ]),
             dict(n=4, titulo="Implementación de repositorios con Spring Data JPA", bloques=[
@@ -191,7 +191,7 @@ INFORMES = {
                 ("h2", "Pocas consultas por pantalla"),
                 ("p", "Un error frecuente con JPA es pedir una lista y después hacer una consulta más por cada elemento. Es como ir al mercado una vez por cada ingrediente en lugar de llevar la lista completa. Para evitarlo, las cantidades de lecciones y matrículas de todos los cursos del listado se piden juntas con contarContenido, y @BatchSize carga en grupo a los instructores colaboradores. Una prueba automática comprueba que listar los cursos no supere cinco consultas."),
                 ("h2", "Repositorios del proyecto"),
-                ("p", "El backend cuenta con dieciséis repositorios: usuarios, roles, permisos, categorías, cursos, secciones, lecciones, materiales, matrículas, evaluaciones, preguntas, intentos, respuestas, anuncios, notificaciones y certificados."),
+                ("p", "El backend cuenta con dieciocho repositorios: usuarios, roles, permisos, categorías, cursos, secciones, lecciones, materiales, matrículas, evaluaciones, preguntas, intentos, respuestas, anuncios, notificaciones, certificados, pagos y actividad (una consulta en SQL nativo que calcula la racha de estudio)."),
                 ("info",),
             ]),
             dict(n=5, titulo="Desarrollo de servicios y reglas de negocio", bloques=[
@@ -226,10 +226,10 @@ INFORMES = {
                     "@RequestParam: lee filtros de la dirección, como ?estado=PUBLICADO.",
                     "@RequestBody: convierte el JSON recibido en un DTO.",
                     "@ResponseStatus(HttpStatus.CREATED): responde 201 al crear.",
-                    "@PreAuthorize: exige un permiso para ejecutar la operación (se detalla en la Semana 07).",
+                    "@PreAuthorize: exige un permiso para ejecutar la operación (se detalla en la Semana 15).",
                 ]),
                 ("h2", "Principales recursos de la API"),
-                ("code", "/api/auth/yo                     Perfil del usuario actual\n/api/resumen                     Cifras del panel\n/api/usuarios                    Personas y roles\n/api/roles, /api/permisos        Matriz de permisos\n/api/categorias                  Categorías\n/api/cursos                      Cursos y su ciclo de vida\n/api/cursos/{id}/contenido       Secciones y lecciones\n/api/lecciones/{id}/materiales   Materiales\n/api/matriculas                  Matrículas\n/api/cursos/{id}/evaluaciones    Evaluaciones\n/api/intentos/{id}               Resultados\n/api/cursos/{id}/anuncios        Anuncios\n/api/cursos/{id}/estadisticas    Estadísticas del curso\n/api/cursos/{id}/portada         Imagen de portada\n/api/cursos/{id}/colaboradores   Instructores colaboradores\n/api/certificados                Certificados (y /verificar/{codigo}, público)\n/api/notificaciones              Avisos de la campana"),
+                ("code", "/api/auth/yo                     Perfil del usuario actual\n/api/resumen                     Cifras del panel\n/api/usuarios                    Personas y roles\n/api/roles, /api/permisos        Matriz de permisos\n/api/categorias                  Categorías\n/api/cursos                      Cursos y su ciclo de vida\n/api/cursos/{id}/contenido       Secciones y lecciones\n/api/lecciones/{id}/materiales   Materiales\n/api/matriculas                  Matrículas\n/api/cursos/{id}/evaluaciones    Evaluaciones\n/api/intentos/{id}               Resultados\n/api/cursos/{id}/anuncios        Anuncios\n/api/cursos/{id}/estadisticas    Estadísticas del curso\n/api/cursos/{id}/portada         Imagen de portada\n/api/cursos/{id}/colaboradores   Instructores colaboradores\n/api/certificados                Certificados (y /verificar/{codigo}, público)\n/api/notificaciones              Avisos de la campana\n/api/cursos/{id}/pago            Iniciar la compra de un curso de pago\n/api/pagos                       Pagos (y /aviso, para Mercado Pago)\n/api/asistente                   Preguntas a Koda"),
                 ("info",),
             ]),
             dict(n=7, titulo="Implementación de operaciones CRUD", bloques=[
@@ -266,7 +266,7 @@ INFORMES = {
                 ("code", salida("api_validacion.txt")),
                 ("p", "Respuesta cuando un curso no puede publicarse porque no tiene lecciones:"),
                 ("code", salida("api_regla_negocio.txt")),
-                ("p", "Además de las pruebas manuales con curl o Postman, el proyecto incluye pruebas automáticas con JUnit y MockMvc que se ejecutan con mvn test. Sus resultados se presentan en el informe de la Semana 08."),
+                ("p", "Además de las pruebas manuales con curl o Postman, el proyecto incluye pruebas automáticas con JUnit y MockMvc que se ejecutan con mvn test. Sus resultados se presentan en el informe de la Semana 16."),
                 ("info",),
             ]),
         ],
