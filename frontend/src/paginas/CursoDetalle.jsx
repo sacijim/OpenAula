@@ -8,6 +8,7 @@ import { IconoAtras, IconoCheck } from '../componentes/Iconos';
 import { NIVELES, duracion, esDePago, fechaCorta, plural, portadaDe, precioTexto, urlIncrustable } from '../utilidades';
 import { PortadaCurso } from '../componentes/Portada';
 import { Etiquetas } from './Catalogo';
+import { PagoTarjeta } from '../componentes/PagoTarjeta';
 
 /** Ficha pública de un curso publicado, con el botón para matricularse. */
 export default function CursoDetalle() {
@@ -18,6 +19,7 @@ export default function CursoDetalle() {
   const esEstudiante = useAuth().esRol('ESTUDIANTE');
   const mios = useConsulta(esEstudiante ? '/matriculas/mias' : null);
   const [enviando, setEnviando] = useState(false);
+  const [tarjeta, setTarjeta] = useState(false);
   const pagos = useConsulta('/publico/pagos');
 
   if (cargando) return <Cargando />;
@@ -28,7 +30,9 @@ export default function CursoDetalle() {
   const imagen = portadaDe(curso, API_URL);
 
   // Curso de pago: se crea la compra y se va a la página de Mercado Pago; al volver, /pago/resultado la confirma.
+  const simulacion = pagos.datos?.modo === 'SIMULACION';
   const comprar = async () => {
+    if (simulacion) { setTarjeta(true); return; }
     setEnviando(true);
     try {
       const { data } = await api.post(`/cursos/${id}/pago`);
@@ -77,7 +81,9 @@ export default function CursoDetalle() {
                       {enviando ? 'Abriendo Mercado Pago…' : `Comprar por ${precioTexto(curso.precio)}`}
                     </button>
                     <span className="pequeno tenue ficha-nota">
-                      {pagos.datos?.activos === false ? 'Los pagos todavía no están disponibles.' : 'Pagas de forma segura en Mercado Pago y vuelves aquí con acceso al curso.'}
+                      {pagos.datos?.activos === false ? 'Los pagos todavía no están disponibles.'
+                        : simulacion ? 'Modo de prueba: pagas con una tarjeta de prueba, sin dinero real.'
+                        : 'Pagas de forma segura en Mercado Pago y vuelves aquí con acceso al curso.'}
                     </span>
                   </>
                 : <button type="button" className="boton" disabled={enviando} onClick={matricularme}>Matricularme</button>}
@@ -85,6 +91,10 @@ export default function CursoDetalle() {
         </div>
         <div className="curso-portada">{imagen ? <img src={imagen} alt="" /> : <PortadaCurso curso={curso} />}</div>
       </div>
+      {tarjeta && (
+        <PagoTarjeta curso={curso} onCerrar={() => setTarjeta(false)}
+                     onAprobado={() => { avisar('¡Compra confirmada! Ya tienes acceso al curso.'); navegar(`/aula/${id}`); }} />
+      )}
       <div className="rejilla rejilla-2">
         <div className="tarjeta tarjeta-cuerpo">
           <h2>Descripción</h2>

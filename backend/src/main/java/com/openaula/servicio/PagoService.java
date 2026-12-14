@@ -90,11 +90,75 @@ public class PagoService {
         return props.pagos().activos();
     }
 
+    /** MERCADO_PAGO, SIMULACION (pasarela de tarjeta de prueba) o NINGUNO. */
+    @Transactional(readOnly = true)
+    public String modo() {
+        return props.pagos().activos() ? "MERCADO_PAGO" : props.pagos().simulados() ? "SIMULACION" : "NINGUNO";
+    }
+
+    /**
+     * Tarjetas de la pasarela simulada: número -> {marca, resultado}. Son números de prueba de uso común en
+     * pasarelas; no corresponden a ninguna cuenta y aquí no mueven dinero.
+     */
+    static final Map<String, String[]> TARJETAS_PRUEBA = Map.of(
+            "4111111111111111", new String[] {"Visa", "aprobado"},
+            "5555555555554444", new String[] {"Mastercard", "aprobado"},
+            "4000000000000002", new String[] {"Visa", "tarjeta_rechazada"},
+            "4000000000009995", new String[] {"Visa", "fondos_insuficientes"});
+
+    private static final java.security.SecureRandom AZAR = new java.security.SecureRandom();
+
+    /**
+     * Pasarela de tarjeta simulada: la misma compra que con Mercado Pago, pero el resultado lo decide la
+     * tarjeta de prueba elegida. Cualquier otro número se rechaza sin crear la compra.
+     */
+    public PagoDto.Respuesta pagarSimulado(Long cursoId, PagoDto.TarjetaPrueba t, UsuarioAutenticado u) {
+        if (!props.pagos().simulados()) {
+            throw new ReglaNegocioException("La simulación de pagos no está activa");
+        }
+        String numero = t.numero().replace(" ", "");
+        String[] tarjeta = TARJETAS_PRUEBA.get(numero);
+        if (tarjeta == null) {
+            throw new ReglaNegocioException("Modo de prueba: solo se aceptan las tarjetas de prueba que muestra la plataforma");
+        }
+        java.time.YearMonth vence;
+        try {
+            vence = java.time.YearMonth.parse("20" + t.vencimiento().substring(3) + "-" + t.vencimiento().substring(0, 2));
+        } catch (java.time.format.DateTimeParseException e) {
+            throw new ReglaNegocioException("Vencimiento inválido: usa MM/AA");
+        }
+        if (vence.isBefore(java.time.YearMonth.now())) {
+            throw new ReglaNegocioException("La tarjeta está vencida");
+        }
+        Pago pago = nuevaCompra(cursoId, u);
+        byte[] b = new byte[6];
+        AZAR.nextBytes(b);
+        pago.setPagoExternoId("SIM-" + java.util.HexFormat.of().formatHex(b).toUpperCase(java.util.Locale.ROOT));
+        pago.setDetalle("simulacion " + tarjeta[1] + " " + tarjeta[0] + " ****" + numero.substring(numero.length() - 4));
+        pago.setActualizadoEn(LocalDateTime.now());
+        if ("aprobado".equals(tarjeta[1])) {
+            pago.setEstado(Pago.Estado.APROBADO);
+            matriculas.inscribirPorPago(pago.getCurso(), pago.getEstudiante());
+            avisos.avisar(pago.getEstudiante(), Notificacion.Tipo.PAGO, "Compra confirmada",
+                    "Ya tienes acceso a " + pago.getCurso().getTitulo() + ".", "/aula/" + pago.getCurso().getId());
+        } else {
+            pago.setEstado(Pago.Estado.RECHAZADO);
+        }
+        return PagoDto.Respuesta.de(pagos.save(pago));
+    }
+
     /** Crea la compra y devuelve la dirección de Mercado Pago donde el estudiante paga. */
     public PagoDto.Inicio iniciar(Long cursoId, UsuarioAutenticado u) {
         if (!activos()) {
             throw new ReglaNegocioException("Los pagos todavía no están disponibles. Intenta más tarde.");
         }
+        Pago pago = nuevaCompra(cursoId, u);
+        Curso curso = pago.getCurso();
+        return preferencia(pago, curso);
+    }
+
+    /** Compra PENDIENTE de un curso de pago publicado, si el estudiante aún no está matriculado. */
+    private Pago nuevaCompra(Long cursoId, UsuarioAutenticado u) {
         Curso curso = cursos.obtener(cursoId);
         if (curso.getEstado() != Curso.Estado.PUBLICADO || curso.finalizado()) {
             throw new ReglaNegocioException("Este curso no está disponible");
@@ -110,8 +174,10 @@ public class PagoService {
         pago.setCurso(curso);
         pago.setEstudiante(usuarios.getReferenceById(u.id()));
         pago.setMonto(curso.getPrecio());
-        pago = pagos.save(pago);
+        return pagos.save(pago);
+    }
 
+    private PagoDto.Inicio preferencia(Pago pago, Curso curso) {
         String vuelta = props.frontendUrl() + "/pago/resultado";
         Map<String, Object> cuerpo = new LinkedHashMap<>();
         cuerpo.put("items", List.of(Map.of(

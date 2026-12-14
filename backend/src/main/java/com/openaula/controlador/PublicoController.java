@@ -30,8 +30,9 @@ public class PublicoController {
 
     /** La página de un curso de pago muestra el botón de compra solo si los pagos están configurados. */
     @GetMapping("/pagos")
-    public Map<String, Boolean> pagos() {
-        return Map.of("activos", pagosService.activos());
+    public Map<String, Object> pagos() {
+        String modo = pagosService.modo();
+        return Map.of("activos", !"NINGUNO".equals(modo), "modo", modo);
     }
 
     @GetMapping("/cursos/{id}")

@@ -41,7 +41,7 @@ public record OpenAulaProperties(
             asistente = new Asistente(null, null, null, 0);
         }
         if (pagos == null) {
-            pagos = new Pagos(null, null);
+            pagos = new Pagos(null, null, false);
         }
     }
 
@@ -55,7 +55,13 @@ public record OpenAulaProperties(
      * @param token  Access Token de Mercado Pago (de prueba o real); vacío = pagos desactivados
      * @param urlApi solo para pruebas con un servidor falso
      */
-    public record Pagos(String token, String urlApi) {
+    /**
+     * @param token      Access Token de Mercado Pago; vacío = sin Mercado Pago
+     * @param urlApi     solo para pruebas con un servidor falso
+     * @param simulacion pasarela de tarjeta simulada (solo tarjetas de prueba, sin dinero real); se usa
+     *                   únicamente si no hay token de Mercado Pago
+     */
+    public record Pagos(String token, String urlApi, boolean simulacion) {
         public Pagos {
             token = token == null ? "" : token.strip();
             urlApi = urlApi == null || urlApi.isBlank() ? "https://api.mercadopago.com" : urlApi.strip();
@@ -63,6 +69,10 @@ public record OpenAulaProperties(
 
         public boolean activos() {
             return !token.isEmpty();
+        }
+
+        public boolean simulados() {
+            return !activos() && simulacion;
         }
     }
 

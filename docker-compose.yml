@@ -59,6 +59,7 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       # Mercado Pago (cursos de pago). Vacío = pagos desactivados; los cursos gratuitos funcionan igual.
       MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
+      PAGOS_SIMULADOS: ${PAGOS_SIMULADOS:-false}
       ASISTENTE_MODELO: ${ASISTENTE_MODELO:-gemini-3.5-flash-lite}
       ASISTENTE_LIMITE_HORA: ${ASISTENTE_LIMITE_HORA:-30}
     volumes:

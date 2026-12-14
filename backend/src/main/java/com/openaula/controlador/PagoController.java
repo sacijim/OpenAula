@@ -11,7 +11,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-/** Compra de cursos de pago con Mercado Pago. */
+/** Compra de cursos de pago con Mercado Pago (o con la pasarela de tarjeta simulada, en modo de prueba). */
 @RestController
 @RequestMapping("/api")
 public class PagoController {
@@ -26,6 +26,14 @@ public class PagoController {
     @PreAuthorize("hasRole('ESTUDIANTE')")
     public PagoDto.Inicio comprar(@PathVariable Long cursoId, @AuthenticationPrincipal UsuarioAutenticado u) {
         return pagos.iniciar(cursoId, u);
+    }
+
+    /** Pasarela de tarjeta simulada (modo de prueba, sin dinero real). */
+    @PostMapping("/cursos/{cursoId}/pago/simulado")
+    @PreAuthorize("hasRole('ESTUDIANTE')")
+    public PagoDto.Respuesta pagarSimulado(@PathVariable Long cursoId, @Valid @RequestBody PagoDto.TarjetaPrueba tarjeta,
+                                           @AuthenticationPrincipal UsuarioAutenticado u) {
+        return pagos.pagarSimulado(cursoId, tarjeta, u);
     }
 
     @PostMapping("/pagos/confirmar")

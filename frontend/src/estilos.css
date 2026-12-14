@@ -1103,3 +1103,10 @@ main.inicio-seccion { padding-top: 28px; }
 .formato-imagen figcaption { margin-top: 6px; font-size: 0.84rem; color: var(--tenue); }
 .formato-video { margin: 18px 0 20px; }
 .formato-video figcaption { margin-top: 6px; font-size: 0.84rem; color: var(--tenue); }
+
+/* Pasarela de tarjeta simulada (modo de prueba) */
+.aviso-prueba { background: var(--acento-suave); border-radius: var(--radio); padding: 10px 12px; margin: 0 0 10px; font-size: 0.9rem; }
+.tarjetas-prueba { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 6px; }
+.tarjetas-prueba li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 0.88rem; }
+.tarjetas-prueba .boton-texto { padding: 0; }
+.tarjetas-prueba span { color: var(--tenue); }
