@@ -2,30 +2,31 @@
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running com.openaula.AccesoDemoTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.65 s -- in com.openaula.AccesoDemoTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.24 s -- in com.openaula.AccesoDemoTest
 [INFO] Running com.openaula.ApiSeguridadTest
-[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.560 s -- in com.openaula.ApiSeguridadTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.725 s -- in com.openaula.ApiSeguridadTest
 [INFO] Running com.openaula.AsistenteDesactivadoTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.555 s -- in com.openaula.AsistenteDesactivadoTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.554 s -- in com.openaula.AsistenteDesactivadoTest
 [INFO] Running com.openaula.AsistenteTest
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.036 s -- in com.openaula.AsistenteTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.900 s -- in com.openaula.AsistenteTest
 [INFO] Running com.openaula.ConstanciaTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.537 s -- in com.openaula.ConstanciaTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.494 s -- in com.openaula.ConstanciaTest
 [INFO] Running com.openaula.FuncionesAvanzadasTest
-[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.371 s -- in com.openaula.FuncionesAvanzadasTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.349 s -- in com.openaula.FuncionesAvanzadasTest
+[INFO] Running com.openaula.PublicoTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.136 s -- in com.openaula.PublicoTest
 [INFO] Running com.openaula.RobustezTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.596 s -- in com.openaula.RobustezTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.644 s -- in com.openaula.RobustezTest
 [INFO] Running com.openaula.RolesTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.274 s -- in com.openaula.RolesTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.285 s -- in com.openaula.RolesTest
 [INFO] Running com.openaula.seguridad.PerfilExternoTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.openaula.seguridad.PerfilExternoTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.openaula.seguridad.PerfilExternoTest
 [INFO] Running com.openaula.servicio.ConstanciaReglasTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.openaula.servicio.ConstanciaReglasTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.openaula.servicio.ConstanciaReglasTest
 [INFO] Results:
-[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 56, Failures: 0, Errors: 0, Skipped: 0
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  48.138 s
-[INFO] Finished at: 2026-12-13T12:28:55-05:00
-[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  31.574 s
+[INFO] Finished at: 2026-12-13T21:02:23-05:00
