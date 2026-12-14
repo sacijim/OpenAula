@@ -8,6 +8,7 @@ import com.openaula.repositorio.RolRepository;
 import com.openaula.repositorio.UsuarioRepository;
 import com.openaula.seguridad.PerfilExterno;
 import java.time.LocalDateTime;
+import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,7 +55,11 @@ public class RegistroUsuarioService {
             usuario.setAvatarUrl(recortar(perfil.avatarUrl(), 500));
         }
         usuario.setUltimoAcceso(LocalDateTime.now());
-        return usuarios.save(usuario);
+        Usuario guardado = usuarios.save(usuario);
+        // El rol se carga aquí, dentro de la transacción: el token se emite después, cuando la sesión
+        // de Hibernate ya se cerró, y un rol sin cargar fallaba con LazyInitializationException.
+        Hibernate.initialize(guardado.getRol());
+        return guardado;
     }
 
     private Rol rol(String nombre) {
