@@ -40,6 +40,18 @@ export function iniciales(nombre = '') {
   return nombre.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
 }
 
+/** Identificador de un video de YouTube (watch?v=, youtu.be/), o null si el enlace no es de YouTube. */
+export function idYoutube(url) {
+  try {
+    const u = new URL(url);
+    if (u.hostname.replace(/^www\./, '') === 'youtube.com' && u.searchParams.get('v')) return u.searchParams.get('v');
+    if (u.hostname === 'youtu.be') return u.pathname.slice(1) || null;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 /** Convierte un enlace de YouTube o Vimeo en su versión para incrustar; si no lo es, devuelve null. */
 export function urlIncrustable(url) {
   if (!url) return null;

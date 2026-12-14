@@ -5,9 +5,14 @@ import { useAvisos } from '../contexto/AvisosContext';
 import { useBuho } from '../componentes/Buho';
 import { Cargando, Insignia, Vacio, useConsulta } from '../componentes/Comunes';
 import {
-  IconoAtras, IconoCheck, IconoDescarga, IconoDocumento, IconoEnlace, IconoExamen, IconoLibro, IconoMegafono,
+  IconoAtras, IconoCheck, IconoDescarga, IconoDocumento, IconoEnlace, IconoExamen, IconoLibro, IconoMegafono, IconoTexto, IconoVideo,
 } from '../componentes/Iconos';
-import { ESTADOS_INTENTO, TIPOS_LECCION, duracion, fechaCorta, fechaHora, plural, urlIncrustable, urlSegura } from '../utilidades';
+
+/** Flecha hacia la derecha: la de «atrás», girada. */
+function IconoSiguiente(props) {
+  return <IconoAtras {...props} style={{ transform: 'scaleX(-1)' }} />;
+}
+import { ESTADOS_INTENTO, TIPOS_LECCION, duracion, fechaCorta, fechaHora, idYoutube, plural, urlIncrustable, urlSegura } from '../utilidades';
 import Anuncios from './curso/Anuncios';
 import { TextoConFormato } from '../componentes/Formato';
 import { Trayecto, colorLinea } from '../componentes/Trayecto';
@@ -26,7 +31,33 @@ async function descargar(material, avisar) {
   }
 }
 
-function VistaLeccion({ leccion, matriculado, onMarcar }) {
+/** Separa los materiales: el video principal (su crédito), videos complementarios, descargas y referencias. */
+function clasificar(leccion) {
+  const principal = idYoutube(leccion.urlRecurso);
+  const grupos = { credito: null, videos: [], descargas: [], referencias: [] };
+  for (const m of leccion.materiales) {
+    const id = m.tipo === 'ENLACE' ? idYoutube(m.url) : null;
+    if (m.tipo === 'ARCHIVO') grupos.descargas.push(m);
+    else if (id && id === principal && !grupos.credito) grupos.credito = m;
+    else if (id) grupos.videos.push({ ...m, idVideo: id });
+    else grupos.referencias.push(m);
+  }
+  return grupos;
+}
+
+/** Video de YouTube insertado en la página (modo sin cookies de seguimiento), sin salir de OpenAula. */
+function Video({ id, titulo, perezoso = false }) {
+  return (
+    <div className="video-marco">
+      <iframe src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0`} title={titulo}
+              loading={perezoso ? 'lazy' : undefined} allowFullScreen
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              sandbox="allow-scripts allow-same-origin allow-presentation" />
+    </div>
+  );
+}
+
+function VistaLeccion({ leccion, matriculado, onMarcar, anterior, siguiente, onIr }) {
   const avisar = useAvisos();
   const buho = useBuho();
   // El búho sabe qué lección está abierta mientras esta vista esté en pantalla.
@@ -34,44 +65,95 @@ function VistaLeccion({ leccion, matriculado, onMarcar }) {
     buho.setLeccion({ id: leccion.id, titulo: leccion.titulo });
     return () => buho.setLeccion(null);
   }, [buho, leccion.id, leccion.titulo]);
-  const video = urlIncrustable(leccion.urlRecurso);
-  const enlace = urlSegura(leccion.urlRecurso);
-  return (
-    <div className="tarjeta tarjeta-cuerpo">
-      <span className="pequeno tenue">{TIPOS_LECCION[leccion.tipo]} · {duracion(leccion.duracionMin)}</span>
-      <h1 style={{ margin: '6px 0 12px' }}>{leccion.titulo}</h1>
-      <button type="button" className="boton boton-secundario boton-pequeno" style={{ marginBottom: 12 }}
-              onClick={buho.abrir}>Preguntar al búho</button>
-      {leccion.descripcion && <p className="tenue">{leccion.descripcion}</p>}
-      {video && <iframe className="video" src={video} title={leccion.titulo} allowFullScreen sandbox="allow-scripts allow-same-origin allow-presentation" />}
-      {!video && enlace && (
-        <p><a className="boton boton-secundario" href={enlace} target="_blank" rel="noopener noreferrer"><IconoEnlace />Abrir recurso</a></p>
-      )}
-      {/* El formato se convierte en elementos de React; nunca se interpreta HTML, así se evita código inyectado. */}
-      <TextoConFormato texto={leccion.contenido} />
+  const { credito, videos, descargas, referencias } = clasificar(leccion);
+  const principal = idYoutube(leccion.urlRecurso);
+  const otroVideo = !principal && urlIncrustable(leccion.urlRecurso);
+  const enlace = !principal && !otroVideo && urlSegura(leccion.urlRecurso);
+  const pestanas = [
+    { id: 'apuntes', texto: 'Apuntes', icono: IconoTexto, n: null },
+    descargas.length > 0 && { id: 'descargas', texto: 'Descargas', icono: IconoDescarga, n: descargas.length },
+    videos.length > 0 && { id: 'videos', texto: 'Más videos', icono: IconoVideo, n: videos.length },
+    referencias.length > 0 && { id: 'referencias', texto: 'Para profundizar', icono: IconoEnlace, n: referencias.length },
+  ].filter(Boolean);
+  const [pestana, setPestana] = useState('apuntes');
 
-      {leccion.materiales.length > 0 && <>
-        <h3 style={{ marginTop: 20 }}>Materiales</h3>
-        {leccion.materiales.map((m) => (
+  return (
+    <div className="leccion-vista">
+      {principal && <>
+        <Video id={principal} titulo={leccion.titulo} />
+        {credito && <p className="video-credito">Video: «{credito.nombre}» · {credito.descripcion}</p>}
+      </>}
+      {otroVideo && <div className="video-marco"><iframe src={otroVideo} title={leccion.titulo} allowFullScreen sandbox="allow-scripts allow-same-origin allow-presentation" /></div>}
+
+      <div className="tarjeta tarjeta-cuerpo">
+        <div className="leccion-cabecera">
+          <div>
+            <span className="pequeno tenue">{TIPOS_LECCION[leccion.tipo]} · {duracion(leccion.duracionMin)}</span>
+            <h1>{leccion.titulo}</h1>
+            {leccion.descripcion && <p className="tenue">{leccion.descripcion}</p>}
+          </div>
+          <div className="acciones">
+            <button type="button" className="boton boton-secundario boton-pequeno" onClick={buho.abrir}>Preguntar al búho</button>
+            {matriculado && (leccion.completada
+              ? <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => onMarcar(false)}><IconoCheck />Completada</button>
+              : <button type="button" className="boton boton-acento boton-pequeno" onClick={() => onMarcar(true)}><IconoCheck />Marcar como completada</button>)}
+          </div>
+        </div>
+        {enlace && <p><a className="boton boton-secundario" href={enlace} target="_blank" rel="noopener noreferrer"><IconoEnlace />Abrir recurso</a></p>}
+
+        {pestanas.length > 1 && (
+          <div className="leccion-pestanas" role="tablist" aria-label="Contenido de la lección">
+            {pestanas.map(({ id, texto, icono: Icono, n }) => (
+              <button key={id} type="button" role="tab" aria-selected={pestana === id}
+                      className={`leccion-pestana ${pestana === id ? 'activa' : ''}`} onClick={() => setPestana(id)}>
+                <Icono />{texto}{n != null && <span className="contador">{n}</span>}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* El formato se convierte en elementos de React; nunca se interpreta HTML, así se evita código inyectado. */}
+        {pestana === 'apuntes' && (leccion.contenido ? <TextoConFormato texto={leccion.contenido} /> : <p className="tenue">Esta lección no tiene apuntes.</p>)}
+
+        {pestana === 'descargas' && descargas.map((m) => (
           <div key={m.id} className="material">
             <div className="leccion-info">
-              <div className="leccion-icono">{m.tipo === 'ARCHIVO' ? <IconoDocumento /> : <IconoEnlace />}</div>
+              <div className="leccion-icono"><IconoDocumento /></div>
               <div><div className="leccion-titulo">{m.nombre}</div>{m.descripcion && <div className="leccion-meta">{m.descripcion}</div>}</div>
             </div>
-            {m.tipo === 'ENLACE'
-              ? <a className="boton boton-secundario boton-pequeno" href={urlSegura(m.url) ?? undefined} target="_blank" rel="noopener noreferrer">Abrir</a>
-              : m.permitirDescarga && <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => descargar(m, avisar)}><IconoDescarga />Descargar</button>}
+            {m.permitirDescarga && <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => descargar(m, avisar)}><IconoDescarga />Descargar</button>}
           </div>
         ))}
-      </>}
 
-      {matriculado && (
-        <div className="acciones" style={{ justifyContent: 'flex-end', marginTop: 22 }}>
-          {leccion.completada
-            ? <button type="button" className="boton boton-secundario" onClick={() => onMarcar(false)}>Marcar como pendiente</button>
-            : <button type="button" className="boton boton-acento" onClick={() => onMarcar(true)}><IconoCheck />Marcar como completada</button>}
-        </div>
-      )}
+        {pestana === 'videos' && (
+          <div className="videos-extra">
+            {videos.map((m) => (
+              <figure key={m.id}>
+                <Video id={m.idVideo} titulo={m.nombre} perezoso />
+                <figcaption><strong>{m.nombre}</strong><span>{m.descripcion}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+
+        {pestana === 'referencias' && <>
+          <p className="pequeno tenue">Documentación oficial para profundizar. No es necesaria para seguir el curso; se abre en una pestaña aparte.</p>
+          {referencias.map((m) => (
+            <div key={m.id} className="material">
+              <div className="leccion-info">
+                <div className="leccion-icono"><IconoEnlace /></div>
+                <div><div className="leccion-titulo">{m.nombre}</div>{m.descripcion && <div className="leccion-meta">{m.descripcion}</div>}</div>
+              </div>
+              <a className="boton boton-texto boton-pequeno" href={urlSegura(m.url) ?? undefined} target="_blank" rel="noopener noreferrer">Ver ↗</a>
+            </div>
+          ))}
+        </>}
+      </div>
+
+      <nav className="leccion-navegacion" aria-label="Navegación entre lecciones">
+        {anterior ? <button type="button" className="boton boton-secundario" onClick={() => onIr(anterior)}><IconoAtras />{anterior.titulo}</button> : <span />}
+        {siguiente && <button type="button" className="boton" onClick={() => onIr(siguiente)}>{siguiente.titulo}<IconoSiguiente /></button>}
+      </nav>
     </div>
   );
 }
@@ -123,7 +205,9 @@ export default function Aula() {
   const { id } = useParams();
   const avisar = useAvisos();
   const { datos, cargando, error, recargar } = useConsulta(`/cursos/${id}/contenido`);
+  const evaluaciones = useConsulta(`/cursos/${id}/evaluaciones`);
   const [actual, setActual] = useState(null);
+  const [evaluacionActual, setEvaluacionActual] = useState(null);
   // Un aviso de anuncio llega con ?pestana=anuncios para abrir directamente esa pestaña.
   const [parametros] = useSearchParams();
   const [vista, setVista] = useState(() => (['evaluaciones', 'anuncios'].includes(parametros.get('pestana')) ? parametros.get('pestana') : 'leccion'));
@@ -141,6 +225,20 @@ export default function Aula() {
   if (error) return <Vacio texto={error} />;
 
   const leccion = lecciones.find((l) => l.id === actual);
+  const indiceActual = lecciones.findIndex((l) => l.id === actual);
+  const publicadas = (evaluaciones.datos ?? []).filter((e) => e.estado === 'PUBLICADA');
+  const deSeccion = (s) => publicadas.filter((e) => s.lecciones.some((l) => l.id === e.leccionId));
+  const finales = publicadas.filter((e) => !lecciones.some((l) => l.id === e.leccionId));
+  const evaluacion = publicadas.find((e) => e.id === evaluacionActual);
+  const irA = (l) => { setActual(l.id); setVista('leccion'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const abrirEvaluacion = (e) => { setEvaluacionActual(e.id); setVista('evaluacion'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const ItemEvaluacion = ({ e }) => (
+    <button type="button" className={`aula-leccion aula-evaluacion ${vista === 'evaluacion' && e.id === evaluacionActual ? 'actual' : ''}`}
+            aria-current={vista === 'evaluacion' && e.id === evaluacionActual ? 'step' : undefined} onClick={() => abrirEvaluacion(e)}>
+      <span className="marca-hecho evaluacion" aria-hidden="true"><IconoExamen /></span>
+      <span>{e.titulo}<small>{plural(e.preguntas, 'pregunta', 'preguntas')} · aprueba con {e.minimoAprobar} %</small></span>
+    </button>
+  );
 
   const marcar = async (completada) => {
     try {
@@ -180,14 +278,21 @@ export default function Aula() {
               {s.lecciones.map((l) => (
                 <button key={l.id} type="button" className={`aula-leccion ${l.completada ? 'hecha' : ''} ${vista === 'leccion' && l.id === actual ? 'actual' : ''}`}
                         aria-current={vista === 'leccion' && l.id === actual ? 'step' : undefined}
-                        onClick={() => { setActual(l.id); setVista('leccion'); }}>
+                        onClick={() => irA(l)}>
                   <span className={`marca-hecho ${l.completada ? 'si' : ''}`} {...(l.completada ? { role: 'img', 'aria-label': 'Completada' } : { 'aria-hidden': true })}>{l.completada && <IconoCheck />}</span>
                   <span>{l.titulo}</span>
                   {vista === 'leccion' && l.id === actual && <span className="estas-aqui" aria-hidden="true">estás aquí</span>}
                 </button>
               ))}
+              {deSeccion(s).map((e) => <ItemEvaluacion key={e.id} e={e} />)}
             </div>
           ))}
+          {finales.length > 0 && (
+            <div>
+              <div className="aula-seccion">Evaluación final</div>
+              {finales.map((e) => <ItemEvaluacion key={e.id} e={e} />)}
+            </div>
+          )}
         </aside>
         <section>
           <div className="pestanas">
@@ -196,9 +301,11 @@ export default function Aula() {
             <button type="button" className={`pestana ${vista === 'anuncios' ? 'activa' : ''}`} onClick={() => setVista('anuncios')}><IconoMegafono />Anuncios</button>
           </div>
           {vista === 'leccion' && (leccion
-            ? <VistaLeccion leccion={leccion} matriculado={datos.matriculado} onMarcar={marcar} />
+            ? <VistaLeccion key={leccion.id} leccion={leccion} matriculado={datos.matriculado} onMarcar={marcar} onIr={irA}
+                            anterior={lecciones[indiceActual - 1]} siguiente={lecciones[indiceActual + 1]} />
             : <div className="tarjeta"><Vacio texto="Este curso aún no tiene lecciones." /></div>)}
           {vista === 'evaluaciones' && <ListaEvaluaciones cursoId={id} gestiona={!datos.matriculado} />}
+          {vista === 'evaluacion' && evaluacion && <TarjetaEvaluacion key={evaluacion.id} evaluacion={evaluacion} gestiona={!datos.matriculado} />}
           {vista === 'anuncios' && <Anuncios cursoId={id} puedeEditar={false} />}
         </section>
       </div>

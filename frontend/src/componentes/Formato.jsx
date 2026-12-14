@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { urlSegura } from '../utilidades';
 
 /*
@@ -54,6 +54,25 @@ function bloques(texto) {
   return resultado;
 }
 
+/** Bloque de código con botón para copiarlo al portapapeles. */
+function BloqueCodigo({ codigo }) {
+  const [copiado, setCopiado] = useState(false);
+  useEffect(() => {
+    if (!copiado) return undefined;
+    const t = setTimeout(() => setCopiado(false), 1800);
+    return () => clearTimeout(t);
+  }, [copiado]);
+  const copiar = async () => {
+    try { await navigator.clipboard.writeText(codigo); setCopiado(true); } catch { /* sin permiso de portapapeles */ }
+  };
+  return (
+    <div className="codigo-envoltura">
+      <button type="button" className="codigo-copiar" onClick={copiar} aria-live="polite">{copiado ? 'Copiado ✓' : 'Copiar'}</button>
+      <pre className="codigo"><code>{codigo}</code></pre>
+    </div>
+  );
+}
+
 /** Muestra un texto con formato. */
 export function TextoConFormato({ texto, className = '' }) {
   if (!texto) return null;
@@ -71,7 +90,7 @@ export function TextoConFormato({ texto, className = '' }) {
           case 'cita': return <blockquote key={i}>{conSaltos(b.lineas)}</blockquote>;
           // Una sola línea de código queda en su párrafo; dos o más forman un bloque.
           case 'codigo': return b.lineas.length > 1
-            ? <pre key={i} className="codigo"><code>{b.lineas.join('\n')}</code></pre>
+            ? <BloqueCodigo key={i} codigo={b.lineas.join('\n')} />
             : <p key={i}><code>{b.lineas[0]}</code></p>;
           default: return <p key={i}>{conSaltos(b.lineas)}</p>;
         }

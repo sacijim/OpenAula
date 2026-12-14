@@ -9,7 +9,10 @@ Genera database/05_curso_completo.sql: el curso «Programación desde cero con J
 El SQL se puede ejecutar más de una vez: reemplaza el curso solo si nadie se ha matriculado todavía.
 Uso:  ./herramientas/curso_java/ejecutar.sh && python herramientas/generar_curso_completo.py
 """
+import json
 import re
+import uuid
+import zipfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
@@ -76,6 +79,40 @@ ENLACES = {
     'tutorial': ('The Java Tutorials (Oracle)', 'Tutorial clásico de Oracle, para profundizar',
                  'https://docs.oracle.com/javase/tutorial/'),
 }
+
+
+# Videos de YouTube insertados en la lección (no se generan): verificados con el oEmbed de YouTube,
+# que responde 401 si el canal no permite insertarlos. Título y canal en curso_java/videos.json.
+# lección: (video principal, [videos complementarios]). Las lecciones sin entrada son de lectura o práctica.
+VIDEOS = {
+    'Qué es programar': ('9nkwtij8evs', ['dQ-j0Noadac']),
+    'Instala el JDK y NetBeans': ('_MoDtNIiZAQ', []),
+    'Tu primer programa': ('6yx9Uc3VJlg', ['1ic2JSnQUTE']),
+    'Variables y tipos de datos': ('OG7CNqAQ954', []),
+    'Operadores y conversión de tipos': ('UM-3Thp8mM4', ['RIeaMwbPqDo', 'A6KVb3dXaOc']),
+    'Trabajar con textos: String': ('WSQvaPHsm64', ['iK-aD0KEzpg']),
+    'Leer datos del teclado con Scanner': ('a4wFXQvnOoQ', ['AR8pdANYmaY']),
+    'if, else if y else': ('bhzx_d5neOc', []),
+    'switch': ('AAdYBL2sJSk', []),
+    'Repetir con while, do-while y for': ('J9yVa06oX7I', []),
+    'break, continue y ciclos anidados': ('aPOdpupaAkc', ['48At4rAh1dY']),
+    'Definir y usar métodos': ('KYl-cvxF_Dk', ['JDrbqltI1us', 'XnLRJb7Hv5c', 'dgv6TCkO5Lk']),
+    'Arreglos': ('qSOIxeqrfdk', ['0Lkvp4Ru_f0']),
+    'Listas con ArrayList': ('MT77xTj76xE', []),
+    'Clases y objetos': ('voMOPqtnJto', ['DNppymy3W8s', '0G84qeKXd00', 'mvBX4-5-A4o', 'r9rxz63p4XQ']),
+    'Herencia y polimorfismo': ('wVE9o9lnfzA', ['hcL0-LFYpIc', 'q11f-Yr_pC4', '14Bo_fNtLZY']),
+    'Interfaces': ('aKf8ivfyxnI', ['Bj2ta9xv4cM']),
+    'Excepciones': ('d_A95745GCA', ['njd0bZiQDm0', 'B6h6pIcj0WA']),
+    'Depurar con NetBeans': ('SMzHetM_Uj8', []),
+}
+INFO_VIDEOS = json.loads((PROGRAMAS / 'videos.json').read_text(encoding='utf-8'))
+# Archivos descargables (apuntes en PDF y código en ZIP): se generan aquí y el despliegue los copia
+# a la carpeta de materiales del backend con estos mismos nombres internos.
+DESCARGAS = RAIZ.parent / 'database' / 'materiales_curso'
+
+
+def url_video(vid):
+    return f'https://www.youtube.com/watch?v={vid}'
 
 
 def L(titulo, tipo, minutos, descripcion, contenido, materiales=(), url=None):
@@ -996,6 +1033,145 @@ def expandir(contenido):
     return re.sub(r'\{\{(codigo|salida):(\w+)\}\}', reemplazo, contenido)
 
 
+# ---------------------------------------------------------------------------------------------
+# Descargas: apuntes en PDF (mismo texto de la lección) y código en ZIP.
+# ---------------------------------------------------------------------------------------------
+def html_escape(t):
+    return t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
+
+
+def en_linea(t):
+    t = html_escape(t)
+    t = re.sub(r'`([^`]+)`', r'<code>\1</code>', t)
+    t = re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', t)
+    t = re.sub(r'(?<![\w*])\*([^*\s][^*]*)\*', r'<em>\1</em>', t)
+    t = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', r'\1 (\2)', t)
+    return t
+
+
+def a_html(texto):
+    """El mismo formato que muestra la plataforma (componentes/Formato.jsx), convertido a HTML para el PDF."""
+    bloques, actual = [], None
+    def cerrar():
+        nonlocal actual
+        if actual:
+            bloques.append(actual)
+        actual = None
+    for linea in texto.split('\n'):
+        t = linea.rstrip()
+        if not t.strip():
+            cerrar(); continue
+        if m := re.match(r'^(#{1,2})\s+(.*)$', t):
+            cerrar(); bloques.append(('h3' if len(m[1]) == 1 else 'h4', [m[2]])); continue
+        for tipo, patron in (('ul', r'^\s*[-*]\s+(.*)$'), ('ol', r'^\s*\d+[.)]\s+(.*)$'), ('codigo', r'^`([^`]*)`$'), ('cita', r'^>\s?(.*)$')):
+            if m := re.match(patron, t):
+                if not actual or actual[0] != tipo:
+                    cerrar(); actual = (tipo, [])
+                actual[1].append(m[1]); break
+        else:
+            if not actual or actual[0] != 'p':
+                cerrar(); actual = ('p', [])
+            actual[1].append(t)
+    cerrar()
+    out = []
+    for tipo, ls in bloques:
+        if tipo in ('h3', 'h4'):
+            out.append(f'<{tipo}>{en_linea(ls[0])}</{tipo}>')
+        elif tipo in ('ul', 'ol'):
+            out.append(f'<{tipo}>' + ''.join(f'<li>{en_linea(x)}</li>' for x in ls) + f'</{tipo}>')
+        elif tipo == 'codigo':
+            out.append('<pre>' + html_escape('\n'.join(ls)) + '</pre>' if len(ls) > 1 else f'<p><code>{html_escape(ls[0])}</code></p>')
+        elif tipo == 'cita':
+            out.append('<blockquote>' + '<br>'.join(en_linea(x) for x in ls) + '</blockquote>')
+        else:
+            out.append('<p>' + '<br>'.join(en_linea(x) for x in ls) + '</p>')
+    return '\n'.join(out)
+
+
+ESTILO_PDF = """
+body { font-family: Arial, sans-serif; font-size: 11pt; color: #1d2b24; line-height: 1.5; }
+header { border-bottom: 3px solid #1f5a44; padding-bottom: 8px; margin-bottom: 16px; }
+header small { color: #566a5e; font-size: 9pt; }
+h1 { font-size: 20pt; margin: 4px 0 0; color: #14291f; }
+h3 { font-size: 13pt; margin: 16px 0 6px; color: #14291f; }
+h4 { font-size: 11.5pt; margin: 14px 0 4px; color: #14291f; }
+pre { background: #143428; color: #e8eee2; padding: 10px 12px; border-radius: 6px; font-size: 9pt;
+      white-space: pre-wrap; }
+h3, h4 { page-break-after: avoid; }
+code { font-family: Consolas, monospace; background: #e4ebdc; padding: 0 3px; border-radius: 3px; }
+pre code { background: none; }
+blockquote { background: #f5ead0; margin: 8px 0; padding: 8px 12px; border-radius: 6px; }
+.video { background: #f5f7f0; border: 1px solid #d8e0d0; padding: 8px 12px; border-radius: 6px; font-size: 9.5pt; }
+"""
+
+
+def nombre_interno(archivo):
+    """Nombre estable en el servidor: el mismo en cada ejecución, así se reemplaza el archivo anterior."""
+    return f"{uuid.uuid5(uuid.NAMESPACE_URL, 'openaula/curso-java/' + archivo)}{Path(archivo).suffix}"
+
+
+def programas_de(contenido):
+    return list(dict.fromkeys(re.findall(r'\{\{codigo:(\w+)\}\}', contenido)))
+
+
+def escribir_zip(destino, programas, carpeta):
+    with zipfile.ZipFile(destino, 'w', zipfile.ZIP_DEFLATED) as z:
+        for prog in programas:
+            z.write(PROGRAMAS / f'{prog}.java', f'{carpeta}/{prog}.java')
+            if (PROGRAMAS / f'{prog}.entrada').exists():
+                z.write(PROGRAMAS / f'{prog}.entrada', f'{carpeta}/{prog}.entrada.txt')
+
+
+def generar_descargas():
+    """Crea los PDF y ZIP de cada lección. Devuelve {título de lección: [(nombre, descripción, archivo, tipo MIME)]}."""
+    from playwright.sync_api import sync_playwright
+    DESCARGAS.mkdir(parents=True, exist_ok=True)
+    for viejo in DESCARGAS.iterdir():
+        viejo.unlink()
+    resultado, todos = {}, []
+    with sync_playwright() as p:
+        navegador = p.chromium.launch()
+        pagina = navegador.new_page()
+        n = 0
+        for s, (seccion, ls) in enumerate(SECCIONES, 1):
+            for leccion in ls:
+                n += 1
+                archivos = []
+                video = VIDEOS.get(leccion['titulo'])
+                nota_video = ''
+                if video:
+                    titulo_v, canal = INFO_VIDEOS[video[0]]
+                    nota_video = (f'<p class="video">Video de la lección: «{html_escape(titulo_v)}», de {html_escape(canal)} '
+                                  f'(YouTube): {url_video(video[0])}</p>')
+                html = (f'<html><head><meta charset="utf-8"><style>{ESTILO_PDF}</style></head><body>'
+                        f'<header><small>{html_escape(TITULO)} · Módulo {s}: {html_escape(seccion)}</small>'
+                        f'<h1>{html_escape(leccion["titulo"])}</h1><small>{html_escape(leccion["descripcion"])}</small></header>'
+                        f'{nota_video}{a_html(expandir(leccion["contenido"]))}</body></html>')
+                nombre_pdf = f'{n:02d}-apuntes.pdf'
+                pagina.set_content(html)
+                pagina.pdf(path=str(DESCARGAS / nombre_interno(nombre_pdf)), format='A4', print_background=True,
+                           margin={'top': '18mm', 'bottom': '18mm', 'left': '16mm', 'right': '16mm'},
+                           display_header_footer=True, header_template='<span></span>',
+                           footer_template='<div style="font-size:8pt;width:100%;text-align:center;color:#566a5e">'
+                                           'OpenAula · página <span class="pageNumber"></span> de <span class="totalPages"></span></div>')
+                archivos.append(('Apuntes de la lección (PDF)', 'El texto de la lección y sus ejemplos, para leer sin conexión',
+                                 nombre_pdf, f'Leccion-{n:02d}-apuntes.pdf', 'application/pdf'))
+                programas = programas_de(leccion['contenido'])
+                todos += programas
+                if programas:
+                    nombre_zip = f'{n:02d}-codigo.zip'
+                    escribir_zip(DESCARGAS / nombre_interno(nombre_zip), programas, f'leccion-{n:02d}')
+                    archivos.append(('Código de la lección (ZIP)', 'Los programas de los ejemplos, listos para abrir en NetBeans',
+                                     nombre_zip, f'Leccion-{n:02d}-codigo.zip', 'application/zip'))
+                resultado[leccion['titulo']] = archivos
+        navegador.close()
+    escribir_zip(DESCARGAS / nombre_interno('curso-completo.zip'), list(dict.fromkeys(todos)), 'programacion-desde-cero-con-java')
+    resultado['Instala el JDK y NetBeans'].append(
+        ('Código completo del curso (ZIP)', 'Todos los programas de los ejemplos del curso, en una sola carpeta',
+         'curso-completo.zip', 'Programacion-desde-cero-con-Java-codigo.zip', 'application/zip'))
+    return resultado
+
+
 def preguntas(lista, out):
     for o, (tipo, enunciado, puntaje, extra) in enumerate(lista, 1):
         esperada = extra if tipo == 'RESPUESTA_CORTA' else None
@@ -1011,6 +1187,8 @@ def preguntas(lista, out):
 
 def generar():
     assert len(CUESTIONARIOS) == len(SECCIONES)
+    assert all(t in {l['titulo'] for _, ls in SECCIONES for l in ls} for t in VIDEOS), 'VIDEOS con un título que no existe'
+    descargas = generar_descargas()
     lecciones = [leccion for _, ls in SECCIONES for leccion in ls]
     minutos = sum(leccion['minutos'] for leccion in lecciones) + 10 * len(CUESTIONARIOS) + 45
     out = [
@@ -1049,10 +1227,23 @@ def generar():
             contenido = expandir(leccion['contenido'])
             if len(contenido) > 20000:
                 raise SystemExit(f'La lección «{leccion["titulo"]}» supera los 20 000 caracteres del editor')
+            video = VIDEOS.get(leccion['titulo'])
+            tipo = 'VIDEO' if video else leccion['tipo']
+            url = url_video(video[0]) if video else leccion['url']
             out += ['INSERT INTO lecciones (seccion_id, titulo, tipo, duracion_min, descripcion, contenido, url_recurso, orden)',
-                    f"SELECT @seccion, {q(leccion['titulo'])}, {q(leccion['tipo'])}, {leccion['minutos']}, {q(leccion['descripcion'])},",
-                    f"       {q(contenido)}, {q(leccion['url'])}, {o} FROM DUAL WHERE @ya = 0;",
+                    f"SELECT @seccion, {q(leccion['titulo'])}, {q(tipo)}, {leccion['minutos']}, {q(leccion['descripcion'])},",
+                    f"       {q(contenido)}, {q(url)}, {o} FROM DUAL WHERE @ya = 0;",
                     'SET @leccion = LAST_INSERT_ID();']
+            # Los videos van como materiales de tipo enlace: la plataforma los inserta en la lección y muestra el crédito.
+            for i, vid in enumerate([video[0], *video[1]] if video else []):
+                titulo_v, canal = INFO_VIDEOS[vid]
+                desc = f'Video de {canal} en YouTube' if i == 0 else f'Video complementario de {canal} en YouTube'
+                out.append('INSERT INTO materiales (leccion_id, nombre, descripcion, tipo, url, permitir_descarga) '
+                           f"SELECT @leccion, {q(titulo_v[:150])}, {q(desc)}, 'ENLACE', {q(url_video(vid))}, FALSE FROM DUAL WHERE @ya = 0;")
+            for nombre, desc, archivo, original, mime in descargas[leccion['titulo']]:
+                out.append('INSERT INTO materiales (leccion_id, nombre, descripcion, tipo, archivo_ruta, archivo_nombre, archivo_tipo, permitir_descarga) '
+                           f"SELECT @leccion, {q(nombre)}, {q(desc)}, 'ARCHIVO', {q(nombre_interno(archivo))}, {q(original)}, {q(mime)}, TRUE "
+                           'FROM DUAL WHERE @ya = 0;')
             for m in leccion['materiales']:
                 nombre, mdesc, murl = ENLACES[m]
                 out.append('INSERT INTO materiales (leccion_id, nombre, descripcion, tipo, url, permitir_descarga) '
@@ -1080,7 +1271,8 @@ def generar():
     destino = RAIZ.parent / 'database' / '05_curso_completo.sql'
     destino.write_text('\n'.join(out), encoding='utf-8', newline='\n')
     print(destino, f'{len(SECCIONES)} secciones, {len(lecciones)} lecciones, '
-          f'{sum(len(c) for c in CUESTIONARIOS) + len(FINAL)} preguntas, {minutos} min')
+          f'{sum(len(c) for c in CUESTIONARIOS) + len(FINAL)} preguntas, {minutos} min, '
+          f'{len(VIDEOS)} lecciones con video, {len(list(DESCARGAS.iterdir()))} archivos en {DESCARGAS.name}')
 
 
 if __name__ == '__main__':

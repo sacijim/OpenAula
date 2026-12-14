@@ -44,6 +44,8 @@ tar --exclude='frontend/node_modules' --exclude='frontend/dist' --exclude='front
     docker compose up -d --build $SERVICIOS
     # Un cambio en la configuración de Nginx solo se aplica al reiniciarlo.
     docker compose restart nginx
+    # Apuntes (PDF) y código (ZIP) del curso incluido: se copian a la carpeta de materiales del backend.
+    if [ -d database/materiales_curso ]; then docker compose cp database/materiales_curso/. backend:/app/materiales/; fi
     docker image prune -f > /dev/null
     docker compose ps"
 echo "Publicado en $SERVIDOR"
