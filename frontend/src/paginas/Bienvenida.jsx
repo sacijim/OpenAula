@@ -4,7 +4,7 @@ import { Cargando, useConsulta } from '../componentes/Comunes';
 import { IconoBuscar, IconoCertificado, IconoCheck, IconoGorro, IconoLibro, IconoUsuarios, Logo } from '../componentes/Iconos';
 import Buhito, { EscenaBuho } from '../componentes/Mascota';
 import { TarjetaCurso } from './Catalogo';
-import { esDePago, plural } from '../utilidades';
+import { esDePago } from '../utilidades';
 
 const FRASES = [
   '¡Hola! Soy Koda. Te acompaño mientras aprendes.',
