@@ -5,7 +5,7 @@ import { useAuth } from '../contexto/AuthContext';
 import { useAvisos } from '../contexto/AvisosContext';
 import { Cargando, Vacio, useConsulta } from '../componentes/Comunes';
 import { IconoAtras, IconoCheck } from '../componentes/Iconos';
-import { NIVELES, duracion, fechaCorta, plural, portadaDe, urlIncrustable } from '../utilidades';
+import { NIVELES, duracion, esDePago, fechaCorta, plural, portadaDe, precioTexto, urlIncrustable } from '../utilidades';
 import { PortadaCurso } from '../componentes/Portada';
 import { Etiquetas } from './Catalogo';
 
@@ -18,6 +18,7 @@ export default function CursoDetalle() {
   const esEstudiante = useAuth().esRol('ESTUDIANTE');
   const mios = useConsulta(esEstudiante ? '/matriculas/mias' : null);
   const [enviando, setEnviando] = useState(false);
+  const pagos = useConsulta('/publico/pagos');
 
   if (cargando) return <Cargando />;
   if (error) return <Vacio texto={error} />;
@@ -25,6 +26,19 @@ export default function CursoDetalle() {
   const matriculado = mios.datos?.some((m) => m.curso.id === curso.id);
   const video = urlIncrustable(curso.videoUrl);
   const imagen = portadaDe(curso, API_URL);
+
+  // Curso de pago: se crea la compra y se va a la página de Mercado Pago; al volver, /pago/resultado la confirma.
+  const comprar = async () => {
+    setEnviando(true);
+    try {
+      const { data } = await api.post(`/cursos/${id}/pago`);
+      if (!/^https:\/\//.test(data.urlPago)) throw new Error('Dirección de pago inválida');
+      window.location.assign(data.urlPago);
+    } catch (err) {
+      avisar(mensajeError(err), 'error');
+      setEnviando(false);
+    }
+  };
 
   const matricularme = async () => {
     setEnviando(true);
@@ -44,7 +58,7 @@ export default function CursoDetalle() {
       <Link to="/catalogo" className="tenue pequeno"><IconoAtras width={14} /> Catálogo</Link>
       <div className="ficha">
         <div className="ficha-texto">
-          <span className="pequeno">{curso.categoria} · {NIVELES[curso.nivel]} · {duracion(curso.duracionMin)} · {plural(curso.lecciones, 'lección', 'lecciones')}</span>
+          <span className="pequeno">{precioTexto(curso.precio)} · {curso.categoria} · {NIVELES[curso.nivel]} · {duracion(curso.duracionMin)} · {plural(curso.lecciones, 'lección', 'lecciones')}</span>
           <h1 style={{ marginTop: 6 }}>{curso.titulo}</h1>
           <p>Por {[curso.instructor, ...curso.colaboradores.map((c) => c.nombre)].join(', ')}</p>
           <Etiquetas lista={curso.etiquetas} />
@@ -56,7 +70,17 @@ export default function CursoDetalle() {
           <div className="ficha-accion">
             {!esEstudiante ? <span className="pequeno tenue">Solo las cuentas de estudiante se matriculan.</span>
               : matriculado ? <Link className="boton boton-acento" to={`/aula/${id}`}>Ir al aula</Link>
-              : !curso.finalizado && <button type="button" className="boton" disabled={enviando} onClick={matricularme}>Matricularme</button>}
+              : curso.finalizado ? null
+              : esDePago(curso)
+                ? <>
+                    <button type="button" className="boton" disabled={enviando || pagos.datos?.activos === false} onClick={comprar}>
+                      {enviando ? 'Abriendo Mercado Pago…' : `Comprar por ${precioTexto(curso.precio)}`}
+                    </button>
+                    <span className="pequeno tenue ficha-nota">
+                      {pagos.datos?.activos === false ? 'Los pagos todavía no están disponibles.' : 'Pagas de forma segura en Mercado Pago y vuelves aquí con acceso al curso.'}
+                    </span>
+                  </>
+                : <button type="button" className="boton" disabled={enviando} onClick={matricularme}>Matricularme</button>}
           </div>
         </div>
         <div className="curso-portada">{imagen ? <img src={imagen} alt="" /> : <PortadaCurso curso={curso} />}</div>

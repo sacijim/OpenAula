@@ -2,6 +2,7 @@ package com.openaula.modelo;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.BatchSize;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -73,6 +74,10 @@ public class Curso {
     @Column(name = "portada_archivo", length = 255)
     private String portadaArchivo;
 
+    /** 0 = gratuito; mayor que 0 = se paga con Mercado Pago antes de matricularse. */
+    @Column(nullable = false, precision = 8, scale = 2)
+    private BigDecimal precio = BigDecimal.ZERO;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
@@ -138,6 +143,9 @@ public class Curso {
     public void setDisponibleHasta(LocalDate disponibleHasta) { this.disponibleHasta = disponibleHasta; }
     public String getPortadaArchivo() { return portadaArchivo; }
     public void setPortadaArchivo(String portadaArchivo) { this.portadaArchivo = portadaArchivo; }
+    public BigDecimal getPrecio() { return precio; }
+    public void setPrecio(BigDecimal precio) { this.precio = precio; }
+    public boolean esDePago() { return precio != null && precio.signum() > 0; }
     public Set<Usuario> getColaboradores() { return colaboradores; }
 
     /** Responsable o colaborador: ambos pueden editar el curso y calificar. */

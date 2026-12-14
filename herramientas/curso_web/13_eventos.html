@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eventos</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 16px; }
+    .error { color: #b91c1c; }
+    .ok { color: #047857; }
+  </style>
+</head>
+<body>
+  <h1>Contador y formulario</h1>
+  <button id="sumar">Sumar 1</button>
+  <span id="cuenta">0</span>
+
+  <form id="formulario" novalidate>
+    <p><label for="correo">Correo</label><br><input id="correo" type="email"></p>
+    <button type="submit">Suscribirme</button>
+    <p id="mensaje"></p>
+  </form>
+
+  <script>
+    let cuenta = 0;
+    document.querySelector('#sumar').addEventListener('click', () => {
+      cuenta++;
+      document.querySelector('#cuenta').textContent = cuenta;
+      console.log('Clic número', cuenta);
+    });
+
+    document.querySelector('#formulario').addEventListener('submit', (evento) => {
+      evento.preventDefault();   // sin esto, el navegador recargaría la página
+      const correo = document.querySelector('#correo').value.trim();
+      const mensaje = document.querySelector('#mensaje');
+      if (!correo.includes('@')) {
+        mensaje.textContent = 'Escribe un correo válido.';
+        mensaje.className = 'error';
+      } else {
+        mensaje.textContent = `¡Listo! Te escribiremos a ${correo}.`;
+        mensaje.className = 'ok';
+      }
+      console.log('Envío con:', correo || '(vacío)', '->', mensaje.textContent);
+    });
+  </script>
+</body>
+</html>

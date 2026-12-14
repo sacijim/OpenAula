@@ -26,6 +26,7 @@ const MENU = [
     { ruta: '/cursos', texto: 'Cursos', icono: IconoLibro, permisos: ['CURSOS_CREAR', 'CURSOS_PUBLICAR'] },
     { ruta: '/categorias', texto: 'Categorías', icono: IconoEtiqueta, permisos: ['CONFIGURACION_GESTIONAR'] },
     { ruta: '/matriculas', texto: 'Matrículas', icono: IconoMatricula, permisos: ['MATRICULAS_GESTIONAR'] },
+    { ruta: '/pagos', texto: 'Pagos', icono: IconoEtiqueta, permisos: ['MATRICULAS_GESTIONAR'] },
     { ruta: '/certificados', texto: 'Certificados', icono: IconoCertificado, permisos: ['CERTIFICADOS_GESTIONAR'] },
   ] },
   { grupo: 'Aprendizaje', opciones: [
@@ -38,7 +39,7 @@ const MENU = [
 const TITULOS = {
   resumen: 'Resumen', personas: 'Personas', cursos: 'Cursos', categorias: 'Categorías', matriculas: 'Matrículas',
   catalogo: 'Catálogo', 'mis-cursos': 'Mis cursos', aula: 'Aula', evaluaciones: 'Evaluación', intentos: 'Resultado',
-  certificados: 'Certificados', 'mis-certificados': 'Mis certificados',
+  certificados: 'Certificados', 'mis-certificados': 'Mis certificados', pagos: 'Pagos', pago: 'Pago',
 };
 
 export default function Plantilla({ children }) {

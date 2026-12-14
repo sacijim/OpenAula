@@ -4,7 +4,7 @@ import { Cargando, useConsulta } from '../componentes/Comunes';
 import { IconoAtras, IconoCheck, IconoDocumento, IconoEnlace, IconoPractica, IconoTexto, IconoVideo, Logo } from '../componentes/Iconos';
 import Buhito from '../componentes/Mascota';
 import { PortadaCurso } from '../componentes/Portada';
-import { NIVELES, TIPOS_LECCION, duracion, plural, portadaDe } from '../utilidades';
+import { NIVELES, TIPOS_LECCION, duracion, esDePago, plural, portadaDe, precioTexto } from '../utilidades';
 import { Etiquetas } from './Catalogo';
 
 const ICONOS = { VIDEO: IconoVideo, LECTURA: IconoTexto, DOCUMENTO: IconoDocumento, ENLACE: IconoEnlace, PRACTICA: IconoPractica };
@@ -43,12 +43,14 @@ export default function CursoPublico() {
       <>
         <div className="ficha">
           <div className="ficha-texto">
-            <span className="pequeno">{curso.categoria} · {NIVELES[curso.nivel]} · {duracion(curso.duracionMin)} · {plural(curso.lecciones, 'lección', 'lecciones')}</span>
+            <span className="pequeno">{precioTexto(curso.precio)} · {curso.categoria} · {NIVELES[curso.nivel]} · {duracion(curso.duracionMin)} · {plural(curso.lecciones, 'lección', 'lecciones')}</span>
             <h1 style={{ marginTop: 6 }}>{curso.titulo}</h1>
             <p>Por {curso.instructores.join(', ')}</p>
             <Etiquetas lista={curso.etiquetas} />
             <div className="ficha-accion">
-              <Link className="boton boton-grande" to="/login" onClick={recordar}>Inicia sesión para matricularte</Link>
+              <Link className="boton boton-grande" to="/login" onClick={recordar}>
+                {esDePago(curso) ? `Inicia sesión para comprarlo · ${precioTexto(curso.precio)}` : 'Inicia sesión para matricularte'}
+              </Link>
             </div>
           </div>
           <div className="curso-portada">{imagen ? <img src={imagen} alt="" /> : <PortadaCurso curso={curso} />}</div>

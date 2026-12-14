@@ -257,6 +257,9 @@ public class CursoService {
         c.setCategoria(categorias.obtener(s.categoriaId()));
         c.setEtiquetas(normalizarEtiquetas(s.etiquetas()));
         c.setDisponibleHasta(s.disponibleHasta());
+        if (s.precio() != null && u.tiene(Permiso.CURSOS_PUBLICAR)) {
+            c.setPrecio(s.precio().setScale(2, java.math.RoundingMode.HALF_UP));
+        }
         if (s.instructorId() != null && u.tiene(Permiso.CURSOS_PUBLICAR)) {
             Usuario instructor = usuarios.obtener(s.instructorId());
             String rol = instructor.getRol().getNombre();

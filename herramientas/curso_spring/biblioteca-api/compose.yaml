@@ -1,0 +1,32 @@
+# docker compose up -d   (lee las claves del archivo .env, que NO se sube al repositorio)
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_CLAVE}
+      MYSQL_DATABASE: biblioteca
+      MYSQL_USER: biblioteca
+      MYSQL_PASSWORD: ${DB_CLAVE}
+    volumes:
+      - datos:/var/lib/mysql          # los datos sobreviven aunque se borre el contenedor
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy    # espera a que MySQL acepte conexiones
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/biblioteca?serverTimezone=America/Lima
+      DB_USUARIO: biblioteca
+      DB_CLAVE: ${DB_CLAVE}
+      ADMIN_CLAVE: ${ADMIN_CLAVE}
+      LECTOR_CLAVE: ${LECTOR_CLAVE}
+    ports:
+      - "8081:8081"                   # MySQL no publica puertos: solo la API lo ve
+
+volumes:
+  datos:

@@ -31,6 +31,14 @@ export function duracion(minutos) {
   return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
 }
 
+/** Precio en soles: «Gratis» o «S/ 39.00». */
+export function precioTexto(precio) {
+  const n = Number(precio) || 0;
+  return n > 0 ? `S/ ${n.toFixed(2)}` : 'Gratis';
+}
+
+export const esDePago = (curso) => Number(curso?.precio) > 0;
+
 /** "1 lección", "3 lecciones": elige singular o plural según la cantidad. */
 export function plural(cantidad, singular, varios) {
   return `${cantidad} ${Number(cantidad) === 1 ? singular : varios}`;

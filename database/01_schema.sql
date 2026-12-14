@@ -84,6 +84,8 @@ CREATE TABLE cursos (
   etiquetas        VARCHAR(255)  NULL,
   disponible_hasta DATE          NULL,
   portada_archivo  VARCHAR(255)  NULL,
+  -- 0 = curso gratuito; si es mayor, el estudiante paga con Mercado Pago antes de matricularse
+  precio           DECIMAL(8,2)  NOT NULL DEFAULT 0,
   categoria_id     BIGINT        NOT NULL,
   instructor_id    BIGINT        NOT NULL,
   creado_en        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -93,7 +95,8 @@ CREATE TABLE cursos (
   CONSTRAINT fk_cursos_instructor FOREIGN KEY (instructor_id) REFERENCES usuarios (id),
   CONSTRAINT ck_cursos_nivel  CHECK (nivel IN ('PRINCIPIANTE', 'INTERMEDIO', 'AVANZADO')),
   CONSTRAINT ck_cursos_estado CHECK (estado IN ('BORRADOR', 'EN_REVISION', 'PUBLICADO', 'ARCHIVADO')),
-  CONSTRAINT ck_cursos_duracion CHECK (duracion_min >= 0)
+  CONSTRAINT ck_cursos_duracion CHECK (duracion_min >= 0),
+  CONSTRAINT ck_cursos_precio CHECK (precio >= 0)
 ) ENGINE = InnoDB;
 
 CREATE INDEX ix_cursos_estado ON cursos (estado);
@@ -276,10 +279,34 @@ CREATE TABLE notificaciones (
   CONSTRAINT pk_notificaciones PRIMARY KEY (id),
   CONSTRAINT fk_notificaciones_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE,
   CONSTRAINT ck_notificaciones_tipo CHECK (tipo IN ('ANUNCIO', 'CALIFICACION', 'MATRICULA', 'REVISION',
-                                                    'PUBLICACION', 'CERTIFICADO', 'ASIGNACION', 'POR_CALIFICAR'))
+                                                    'PUBLICACION', 'CERTIFICADO', 'ASIGNACION', 'POR_CALIFICAR', 'PAGO'))
 ) ENGINE = InnoDB;
 
 CREATE INDEX ix_notificaciones_usuario ON notificaciones (usuario_id, leida, creada_en);
+
+-- -------------------------------------------------------------
+-- Pagos de cursos con Mercado Pago (Checkout Pro)
+CREATE TABLE pagos (
+  id              BIGINT       NOT NULL AUTO_INCREMENT,
+  curso_id        BIGINT       NOT NULL,
+  estudiante_id   BIGINT       NOT NULL,
+  monto           DECIMAL(8,2) NOT NULL,
+  moneda          VARCHAR(3)   NOT NULL DEFAULT 'PEN',
+  estado          VARCHAR(20)  NOT NULL DEFAULT 'PENDIENTE',
+  preferencia_id  VARCHAR(100) NULL,
+  pago_externo_id VARCHAR(40)  NULL,
+  detalle         VARCHAR(60)  NULL,
+  creado_en       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  actualizado_en  DATETIME     NULL,
+  CONSTRAINT pk_pagos PRIMARY KEY (id),
+  CONSTRAINT fk_pagos_curso      FOREIGN KEY (curso_id)      REFERENCES cursos (id)   ON DELETE CASCADE,
+  CONSTRAINT fk_pagos_estudiante FOREIGN KEY (estudiante_id) REFERENCES usuarios (id),
+  CONSTRAINT uq_pagos_externo UNIQUE (pago_externo_id),
+  CONSTRAINT ck_pagos_estado CHECK (estado IN ('PENDIENTE', 'APROBADO', 'RECHAZADO')),
+  CONSTRAINT ck_pagos_monto CHECK (monto > 0)
+) ENGINE = InnoDB;
+
+CREATE INDEX ix_pagos_estudiante ON pagos (estudiante_id, curso_id, estado);
 
 -- -------------------------------------------------------------
 -- Certificados

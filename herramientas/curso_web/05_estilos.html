@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selectores y cascada</title>
+  <style>
+    /* Selector de etiqueta: todos los párrafos */
+    p { color: #374151; font-family: Arial, sans-serif; }
+
+    /* Selector de clase: los elementos con class="aviso" */
+    .aviso { background: #fef3c7; padding: 8px; border-left: 4px solid #d97706; }
+
+    /* Selector de id: el único elemento con id="titulo" */
+    #titulo { color: #1d4ed8; font-family: Georgia, serif; }
+
+    /* Descendiente: los enlaces que están dentro de un nav */
+    nav a { color: #047857; text-decoration: none; margin-right: 12px; }
+
+    /* Pseudoclase: cuando el puntero pasa sobre el enlace */
+    nav a:hover { text-decoration: underline; }
+
+    /* Cascada: esta regla va después y gana sobre la primera */
+    p { font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h1 id="titulo">Selectores de CSS</h1>
+  <nav><a href="#">Inicio</a><a href="#">Cursos</a><a href="#">Contacto</a></nav>
+  <p>Un párrafo normal, con el color de todos los párrafos.</p>
+  <p class="aviso">Un párrafo con la clase <code>aviso</code>.</p>
+</body>
+</html>

@@ -1,0 +1,3 @@
+Título: Lista de compras
+Elementos: 2
+Ahora hay 3 elementos: Pan, Leche, Huevos

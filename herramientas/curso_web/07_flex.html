@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flexbox</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; }
+    .barra {
+      display: flex;
+      justify-content: space-between;   /* reparte a lo largo del eje principal */
+      align-items: center;              /* centra en el eje cruzado */
+      padding: 12px 20px;
+      background: #1e3a8a;
+      color: white;
+    }
+    .barra nav { display: flex; gap: 16px; }
+    .tarjetas { display: flex; flex-wrap: wrap; gap: 16px; padding: 20px; }
+    .tarjeta {
+      flex: 1 1 180px;                  /* crece, se encoge y mide al menos 180 px */
+      padding: 16px;
+      border-radius: 10px;
+      background: #e0e7ff;
+    }
+  </style>
+</head>
+<body>
+  <header class="barra">
+    <strong>MiSitio</strong>
+    <nav><span>Inicio</span><span>Cursos</span><span>Contacto</span></nav>
+  </header>
+  <section class="tarjetas">
+    <div class="tarjeta">HTML</div>
+    <div class="tarjeta">CSS</div>
+    <div class="tarjeta">JavaScript</div>
+  </section>
+</body>
+</html>

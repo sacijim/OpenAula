@@ -1,0 +1,5 @@
+Clic número 1
+Clic número 2
+Clic número 3
+Envío con: (vacío) -> Escribe un correo válido.
+Envío con: ana@correo.test -> ¡Listo! Te escribiremos a ana@correo.test.

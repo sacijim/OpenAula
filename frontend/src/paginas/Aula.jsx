@@ -101,7 +101,7 @@ function Video({ id, titulo, perezoso = false }) {
 function VistaLeccion({ leccion, matriculado, onMarcar, anterior, siguiente, onIr }) {
   const avisar = useAvisos();
   const buho = useBuho();
-  // El búho sabe qué lección está abierta mientras esta vista esté en pantalla.
+  // Koda sabe qué lección está abierta mientras esta vista esté en pantalla.
   useEffect(() => {
     buho.setLeccion({ id: leccion.id, titulo: leccion.titulo });
     return () => buho.setLeccion(null);
@@ -135,7 +135,7 @@ function VistaLeccion({ leccion, matriculado, onMarcar, anterior, siguiente, onI
             {leccion.descripcion && <p className="tenue">{leccion.descripcion}</p>}
           </div>
           <div className="acciones">
-            <button type="button" className="boton boton-secundario boton-pequeno" onClick={buho.abrir}>Preguntar al búho</button>
+            <button type="button" className="boton boton-secundario boton-pequeno" onClick={buho.abrir}>Preguntar a Koda</button>
             {matriculado && (leccion.completada
               ? <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => onMarcar(false)}><IconoCheck />Completada</button>
               : <button type="button" className="boton boton-acento boton-pequeno" onClick={() => onMarcar(true)}><IconoCheck />Marcar como completada</button>)}

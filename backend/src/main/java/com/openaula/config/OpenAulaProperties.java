@@ -13,7 +13,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param adminEmails   correos que reciben el rol ADMINISTRADOR al iniciar sesión
  * @param uploadsDir    carpeta donde se guardan los materiales subidos
  * @param maxArchivoMb  tamaño máximo de un material en MB
- * @param asistente     ajustes del búho (asistente con IA)
+ * @param asistente     ajustes de Koda, el búho (asistente con IA)
+ * @param pagos         Mercado Pago para los cursos de pago
  */
 @ConfigurationProperties(prefix = "openaula")
 public record OpenAulaProperties(
@@ -23,7 +24,8 @@ public record OpenAulaProperties(
         List<String> adminEmails,
         String uploadsDir,
         int maxArchivoMb,
-        Asistente asistente) {
+        Asistente asistente,
+        Pagos pagos) {
 
     public OpenAulaProperties {
         adminEmails = adminEmails == null ? List.of()
@@ -38,6 +40,9 @@ public record OpenAulaProperties(
         if (asistente == null) {
             asistente = new Asistente(null, null, null, 0);
         }
+        if (pagos == null) {
+            pagos = new Pagos(null, null);
+        }
     }
 
     /**
@@ -46,6 +51,21 @@ public record OpenAulaProperties(
      * @param urlBase    solo para pruebas con un servidor falso
      * @param limiteHora preguntas por usuario y por hora
      */
+    /**
+     * @param token  Access Token de Mercado Pago (de prueba o real); vacío = pagos desactivados
+     * @param urlApi solo para pruebas con un servidor falso
+     */
+    public record Pagos(String token, String urlApi) {
+        public Pagos {
+            token = token == null ? "" : token.strip();
+            urlApi = urlApi == null || urlApi.isBlank() ? "https://api.mercadopago.com" : urlApi.strip();
+        }
+
+        public boolean activos() {
+            return !token.isEmpty();
+        }
+    }
+
     public record Asistente(String clave, String modelo, String urlBase, int limiteHora) {
         public Asistente {
             clave = clave == null ? "" : clave.strip();

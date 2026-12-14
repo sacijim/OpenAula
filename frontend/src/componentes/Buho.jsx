@@ -29,7 +29,7 @@ function Panel({ leccion, onCerrar, onActividad }) {
   const entrada = useRef(null);
   const historial = useRef(null);
   const abierto = leccion !== undefined;
-  // La respuesta más reciente se escribe letra por letra mientras Búho «habla».
+  // La respuesta más reciente se escribe letra por letra mientras Koda «habla».
   const [nueva, setNueva] = useState(null);
   const { escrito, escribiendo } = useEscritura(nueva?.texto);
 
@@ -90,10 +90,10 @@ function Panel({ leccion, onCerrar, onActividad }) {
   if (!abierto) return null;
 
   return (
-    <section id="buho-panel" className="buho-panel" role="dialog" aria-label="Búho, asistente de estudio">
+    <section id="buho-panel" className="buho-panel" role="dialog" aria-label="Koda, asistente de estudio">
       <header className="buho-cabecera">
         <div>
-          <strong>Búho asistente</strong>
+          <strong>Koda</strong>
           <span>{leccion ? `Lección: ${leccion.titulo}` : (esEstudiante ? 'Dudas sobre tus cursos' : 'Dudas sobre OpenAula')}</span>
         </div>
         <button type="button" className="icono-boton" onClick={onCerrar} aria-label="Cerrar el asistente"><IconoCerrar /></button>
@@ -110,10 +110,10 @@ function Panel({ leccion, onCerrar, onActividad }) {
         )}
         {mensajes.map((m, i) => (
           <p key={i} className={`buho-mensaje ${m.rol}`}>
-            <span className="solo-lector">{m.rol === 'usuario' ? 'Tú: ' : 'Búho: '}</span>{m === nueva ? escrito : m.texto}
+            <span className="solo-lector">{m.rol === 'usuario' ? 'Tú: ' : 'Koda: '}</span>{m === nueva ? escrito : m.texto}
           </p>
         ))}
-        {enviando && <p className="buho-mensaje asistente tenue">Búho está pensando…</p>}
+        {enviando && <p className="buho-mensaje asistente tenue">Koda está pensando…</p>}
       </div>
       {error && <p className="buho-error" role="alert">{error}</p>}
       <form className="buho-envio" onSubmit={(e) => { e.preventDefault(); enviar(borrador); }}>
@@ -127,11 +127,11 @@ function Panel({ leccion, onCerrar, onActividad }) {
   );
 }
 
-/** Cada cuánto, como mínimo, Búho da un saltito mientras espera (milisegundos). */
+/** Cada cuánto, como mínimo, Koda da un saltito mientras espera (milisegundos). */
 const PAUSA_SALTO = 25000;
 
 /**
- * Búho flotante y panel del asistente. Al abrirlo, Búho trepa por el borde del panel y se queda arriba;
+ * Koda flotante y panel del asistente. Al abrirlo, Koda trepa por el borde del panel y se queda arriba;
  * piensa mientras espera la respuesta y «habla» mientras la escribe. No aparece mientras se rinde una evaluación.
  */
 export default function Buho({ children }) {
@@ -192,7 +192,7 @@ export default function Buho({ children }) {
                 onClick={() => (abierto ? cerrar() : abrir())}
                 onMouseEnter={() => !abierto && !gesto && setGesto('saludando')}
                 onMouseLeave={() => gesto === 'saludando' && setGesto(null)}
-                aria-expanded={abierto} aria-controls="buho-panel" aria-label="Búho, asistente de estudio">
+                aria-expanded={abierto} aria-controls="buho-panel" aria-label="Koda, asistente de estudio">
           <Buhito estado={estado} mirar />
         </button>
       </>}

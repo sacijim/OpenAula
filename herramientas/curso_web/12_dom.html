@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El DOM</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 16px; }
+    .destacado { background: #fef08a; }
+  </style>
+</head>
+<body>
+  <h1 id="titulo">Lista de compras</h1>
+  <ul id="lista">
+    <li>Pan</li>
+    <li>Leche</li>
+  </ul>
+  <script>
+    // Leer elementos
+    const titulo = document.querySelector('#titulo');
+    const lista = document.getElementById('lista');
+    console.log('Título:', titulo.textContent);
+    console.log('Elementos:', lista.children.length);
+
+    // Cambiar texto y clases
+    titulo.textContent = 'Lista de compras (actualizada)';
+    lista.children[0].classList.add('destacado');
+
+    // Crear y agregar un elemento nuevo
+    const nuevo = document.createElement('li');
+    nuevo.textContent = 'Huevos';
+    lista.append(nuevo);
+    console.log('Ahora hay', lista.children.length, 'elementos:',
+      [...lista.children].map((li) => li.textContent).join(', '));
+  </script>
+</body>
+</html>

@@ -10,7 +10,7 @@ import { NIVELES, portadaDe } from '../../utilidades';
 const VACIO = {
   titulo: '', descripcion: '', objetivos: '', requisitos: '', publicoObjetivo: '', nivel: 'PRINCIPIANTE',
   duracionMin: 0, imagenUrl: '', videoUrl: '', idioma: 'es', categoriaId: '', instructorId: '',
-  etiquetas: '', disponibleHasta: '',
+  etiquetas: '', disponibleHasta: '', precio: 0,
 };
 
 /** Portada subida desde el equipo: vista previa, cambiar y quitar. */
@@ -138,6 +138,7 @@ export default function DatosGenerales({ curso, onGuardado }) {
       categoriaId: datos.categoriaId ? Number(datos.categoriaId) : null,
       instructorId: datos.instructorId ? Number(datos.instructorId) : null,
       disponibleHasta: datos.disponibleHasta || null,
+      precio: Number(datos.precio) || 0,
     };
     try {
       const { data } = curso ? await api.put(`/cursos/${curso.id}`, cuerpo) : await api.post('/cursos', cuerpo);
@@ -201,6 +202,11 @@ export default function DatosGenerales({ curso, onGuardado }) {
         <Campo etiqueta="Disponible hasta" ayuda="Opcional. Después de esa fecha el curso sale del catálogo y los matriculados ya no pueden avanzar." error={errores.disponibleHasta}>
           <input type="date" value={datos.disponibleHasta ?? ''} onChange={cambiar('disponibleHasta')} />
         </Campo>
+        {tiene('CURSOS_PUBLICAR') && (
+          <Campo etiqueta="Precio (S/)" ayuda="0 = curso gratuito. Si es mayor, el estudiante paga con Mercado Pago antes de matricularse." error={errores.precio}>
+            <input type="number" min={0} max={9999} step="0.01" value={datos.precio} onChange={cambiar('precio')} />
+          </Campo>
+        )}
       </div>
       {curso && <Colaboradores curso={curso} onCambio={onGuardado} />}
       {curso && <Portada curso={curso} onCambio={onGuardado} />}

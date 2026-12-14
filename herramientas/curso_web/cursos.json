@@ -1,0 +1,5 @@
+[
+  { "id": 1, "titulo": "HTML desde cero", "horas": 6 },
+  { "id": 2, "titulo": "CSS moderno", "horas": 8 },
+  { "id": 3, "titulo": "JavaScript para principiantes", "horas": 12 }
+]

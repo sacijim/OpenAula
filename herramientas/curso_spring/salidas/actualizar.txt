@@ -1,0 +1,8 @@
+$ curl -u admin:clave-del-curso -X PUT -H "Content-Type: application/json" -d @/tmp/libro_editado.json http://localhost:8081/api/libros/5
+HTTP/1.1 404 
+{
+  "detail": "No existe el libro con id 5",
+  "status": 404,
+  "title": "Not Found"
+}
+

@@ -1,0 +1,66 @@
+$ curl "http://localhost:8081/api/libros?texto=de&size=2&page=0"
+HTTP/1.1 200 
+{
+  "content": [
+    {
+      "id": 1,
+      "titulo": "Cien años de soledad",
+      "isbn": "9780307474728",
+      "anio": 1967,
+      "ejemplares": 3,
+      "autor": "Gabriel García Márquez"
+    },
+    {
+      "id": 2,
+      "titulo": "El amor en los tiempos del cólera",
+      "isbn": "9780307387264",
+      "anio": 1985,
+      "ejemplares": 2,
+      "autor": "Gabriel García Márquez"
+    }
+  ],
+  "page": {
+    "size": 2,
+    "number": 0,
+    "totalElements": 3,
+    "totalPages": 2
+  }
+}
+
+$ curl "http://localhost:8081/api/libros?sort=anio,desc&size=3"
+HTTP/1.1 200 
+{
+  "content": [
+    {
+      "id": 2,
+      "titulo": "El amor en los tiempos del cólera",
+      "isbn": "9780307387264",
+      "anio": 1985,
+      "ejemplares": 2,
+      "autor": "Gabriel García Márquez"
+    },
+    {
+      "id": 3,
+      "titulo": "La casa de los espíritus",
+      "isbn": "9781501117015",
+      "anio": 1982,
+      "ejemplares": 1,
+      "autor": "Isabel Allende"
+    },
+    {
+      "id": 1,
+      "titulo": "Cien años de soledad",
+      "isbn": "9780307474728",
+      "anio": 1967,
+      "ejemplares": 3,
+      "autor": "Gabriel García Márquez"
+    }
+  ],
+  "page": {
+    "size": 3,
+    "number": 0,
+    "totalElements": 5,
+    "totalPages": 2
+  }
+}
+

@@ -4,10 +4,10 @@ import { Cargando, useConsulta } from '../componentes/Comunes';
 import { IconoBuscar, IconoCertificado, IconoCheck, IconoGorro, IconoLibro, IconoUsuarios, Logo } from '../componentes/Iconos';
 import Buhito, { EscenaBuho } from '../componentes/Mascota';
 import { TarjetaCurso } from './Catalogo';
-import { plural } from '../utilidades';
+import { esDePago, plural } from '../utilidades';
 
 const FRASES = [
-  '¡Hola! Soy Búho. Te acompaño mientras aprendes.',
+  '¡Hola! Soy Koda. Te acompaño mientras aprendes.',
   'Si una lección no te queda clara, pregúntame: te la explico con otro ejemplo.',
   'No resuelvo tus evaluaciones, pero te ayudo a razonarlas.',
   'Cuando completas un curso y apruebas, recibes un certificado que cualquiera puede verificar.',
@@ -16,12 +16,12 @@ const FRASES = [
 
 const PASOS = [
   { titulo: 'Entra con tu cuenta', texto: 'Usa Google o Microsoft. Tu cuenta de estudiante se crea sola la primera vez.' },
-  { titulo: 'Matricúlate y avanza', texto: 'Elige un curso, sigue sus lecciones en orden y marca tu avance. Retoma donde te quedaste.' },
+  { titulo: 'Matricúlate y avanza', texto: 'Elige un curso (gratuito o de pago con Mercado Pago), sigue sus lecciones y marca tu avance.' },
   { titulo: 'Demuestra lo aprendido', texto: 'Rinde las evaluaciones y, al aprobar, obtén un certificado con código de verificación.' },
 ];
 
 const PERFILES = [
-  { icono: IconoGorro, titulo: 'Estudiantes', puntos: ['Catálogo de cursos con temario a la vista', 'Racha de estudio y ranking semanal', 'Búho para resolver dudas de cada lección'] },
+  { icono: IconoGorro, titulo: 'Estudiantes', puntos: ['Catálogo de cursos con temario a la vista', 'Racha de estudio y ranking semanal', 'Koda para resolver dudas de cada lección'] },
   { icono: IconoLibro, titulo: 'Instructores', puntos: ['Secciones, lecciones y materiales', 'Evaluaciones con cuatro tipos de pregunta', 'Estadísticas y calificación de ensayos'] },
   { icono: IconoUsuarios, titulo: 'Administración', puntos: ['Roles y permisos por persona', 'Revisión y publicación de cursos', 'Matrículas y certificados'] },
 ];
@@ -41,7 +41,7 @@ function Cabecera() {
       <nav aria-label="Secciones de la página">
         <a href="#cursos">Cursos</a>
         <a href="#como-funciona">Cómo funciona</a>
-        <a href="#buho">Búho</a>
+        <a href="#buho">Koda</a>
         <Link to="/verificar">Verificar certificado</Link>
       </nav>
       <Link className="boton" to="/login">Iniciar sesión</Link>
@@ -107,7 +107,7 @@ export default function Bienvenida() {
           <h1>Aprende a tu ritmo, con un búho que <em>nunca</em> se cansa de explicarte.</h1>
           <p>
             Cursos organizados en lecciones, evaluaciones y certificados que cualquiera puede verificar.
-            Y cuando algo no se entienda, Búho te lo explica de otra manera.
+            Y cuando algo no se entienda, Koda, nuestro búho, te lo explica de otra manera.
           </p>
           <div className="acciones">
             <a className="boton boton-grande" href="#cursos">Ver los cursos</a>
@@ -117,7 +117,7 @@ export default function Bienvenida() {
             <dl className="inicio-cifras">
               <div><dt>Cursos abiertos</dt><dd>{cursos.length}</dd></div>
               <div><dt>Lecciones</dt><dd>{lecciones}</dd></div>
-              <div><dt>Costo</dt><dd>Gratis</dd></div>
+              <div><dt>Cursos gratis</dt><dd>{cursos.filter((c) => !esDePago(c)).length}</dd></div>
             </dl>
           )}
         </div>
@@ -155,9 +155,9 @@ export default function Bienvenida() {
         <div className="inicio-buho-dibujo"><Buhito estado="saludando" gorro mirar /></div>
         <div>
           <span className="inicio-sello">Tu compañero de estudio</span>
-          <h2>Búho conoce la lección que estás viendo</h2>
+          <h2>Koda conoce la lección que estás viendo</h2>
           <p>
-            Dentro del aula, Búho responde tus preguntas sobre la lección abierta y sobre tus cursos, con ejemplos
+            Dentro del aula, Koda responde tus preguntas sobre la lección abierta y sobre tus cursos, con ejemplos
             sencillos. Está pensado para que entiendas, no para darte las respuestas de una evaluación: mientras
             rindes una, se retira.
           </p>

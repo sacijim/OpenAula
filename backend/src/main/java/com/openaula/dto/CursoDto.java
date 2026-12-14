@@ -2,12 +2,15 @@ package com.openaula.dto;
 
 import com.openaula.modelo.Curso;
 import com.openaula.modelo.Usuario;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -35,7 +38,10 @@ public final class CursoDto {
             Long instructorId,
             @Size(max = 255) @Pattern(regexp = Validaciones.ETIQUETAS, message = Validaciones.MENSAJE_ETIQUETAS)
             String etiquetas,
-            LocalDate disponibleHasta) {
+            LocalDate disponibleHasta,
+            /* Solo quien puede publicar cursos fija el precio; null o 0 = gratuito. */
+            @DecimalMin(value = "0", message = "El precio no puede ser negativo")
+            @DecimalMax(value = "9999", message = "El precio máximo es 9999") BigDecimal precio) {
     }
 
     /** El administrador elige qué instructores colaboran en el curso. */
@@ -55,7 +61,7 @@ public final class CursoDto {
                             LocalDateTime creadoEn, LocalDateTime publicadoEn,
                             long matriculas, long lecciones,
                             List<String> etiquetas, LocalDate disponibleHasta, boolean finalizado,
-                            boolean portadaSubida, List<Instructor> colaboradores) {
+                            boolean portadaSubida, List<Instructor> colaboradores, BigDecimal precio) {
 
         public static Respuesta de(Curso c, long matriculas, long lecciones) {
             return new Respuesta(c.getId(), c.getTitulo(), c.getDescripcion(), c.getObjetivos(),
@@ -66,7 +72,7 @@ public final class CursoDto {
                     c.getCreadoEn(), c.getPublicadoEn(), matriculas, lecciones,
                     lista(c.getEtiquetas()), c.getDisponibleHasta(), c.finalizado(), c.getPortadaArchivo() != null,
                     c.getColaboradores().stream().sorted(Comparator.comparing(Usuario::getNombre))
-                            .map(Instructor::de).toList());
+                            .map(Instructor::de).toList(), c.getPrecio());
         }
     }
 

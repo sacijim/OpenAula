@@ -31,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 /**
- * El búho contra un servidor falso que imita a la API de Gemini: no usa clave real ni gasta nada.
+ * Koda contra un servidor falso que imita a la API de Gemini: no usa clave real ni gasta nada.
  * Cada prueba usa un usuario distinto porque el límite por hora se cuenta en memoria.
  */
 @SpringBootTest(properties = {

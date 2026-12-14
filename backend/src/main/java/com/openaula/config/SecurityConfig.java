@@ -75,6 +75,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/cursos/*/portada").permitAll()
                         // Página de inicio: cursos publicados y su temario, sin contenido de las lecciones.
                         .requestMatchers(HttpMethod.GET, "/api/publico/**").permitAll()
+                        // Aviso de Mercado Pago: no trae token; el servidor vuelve a consultar el pago por su cuenta.
+                        .requestMatchers(HttpMethod.POST, "/api/pagos/aviso").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(convertidor)));
         cabeceras(http);

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /*
- * Búho, la mascota de OpenAula: dibujo vectorial propio (SVG), animado solo con CSS.
+ * Koda, el búho mascota de OpenAula: dibujo vectorial propio (SVG), animado solo con CSS.
  * Estados: quieto, saltando, trepando, hablando, pensando y saludando (ver estilos.css, «Mascota»).
  * Con «prefers-reduced-motion» queda inmóvil.
  */
@@ -88,7 +88,7 @@ export default function Buhito({ estado = 'quieto', gorro = false, mirar = false
 }
 
 /**
- * Escribe `texto` letra por letra (como si Búho hablara). Devuelve lo escrito hasta ahora
+ * Escribe `texto` letra por letra (como si Koda hablara). Devuelve lo escrito hasta ahora
  * y si sigue escribiendo. Sin animaciones, muestra el texto completo de inmediato.
  */
 export function useEscritura(texto, msPorLetra = 22) {
@@ -109,7 +109,7 @@ export function useEscritura(texto, msPorLetra = 22) {
   return { escrito: texto ? texto.slice(0, n) : '', escribiendo: Boolean(texto) && n < texto.length };
 }
 
-/** Pila de libros sobre la que trepa y se para Búho. */
+/** Pila de libros sobre la que trepa y se para Koda. */
 function Libros() {
   return (
     <svg className="escena-libros" viewBox="0 0 260 200" aria-hidden="true" focusable="false">
@@ -141,7 +141,7 @@ function Libros() {
 }
 
 /**
- * Escena de la página de inicio: Búho trepa por la pila de libros, salta arriba, saluda y va dando
+ * Escena de la página de inicio: Koda trepa por la pila de libros, salta arriba, saluda y va dando
  * consejos en un globo. Al tocarlo salta y pasa al siguiente. Los textos son fijos: no gasta la API.
  */
 export function EscenaBuho({ frases, trepar = true, className = '' }) {
@@ -179,7 +179,7 @@ export function EscenaBuho({ frases, trepar = true, className = '' }) {
     <div className={`escena-buho ${className}`}>
       <Libros />
       <button type="button" className={`buho-trepador fase-${fase}`} onClick={siguiente}
-              aria-label="Búho: siguiente consejo">
+              aria-label="Koda: siguiente consejo">
         <Buhito estado={estado} gorro mirar />
       </button>
       <p className={`globo ${fase === 'listo' ? 'visible' : ''}`} aria-live="polite">

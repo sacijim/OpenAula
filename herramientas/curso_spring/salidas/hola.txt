@@ -1,0 +1,12 @@
+$ curl http://localhost:8081/api/hola
+HTTP/1.1 200 
+{
+  "mensaje": "¡Hola, mundo!"
+}
+
+$ curl http://localhost:8081/api/hola?nombre=Ana
+HTTP/1.1 200 
+{
+  "mensaje": "¡Hola, Ana!"
+}
+

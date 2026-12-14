@@ -12,7 +12,9 @@ import com.openaula.modelo.Notificacion;
 import com.openaula.modelo.Rol;
 import com.openaula.modelo.Usuario;
 import com.openaula.repositorio.LeccionRepository;
+import com.openaula.modelo.Pago;
 import com.openaula.repositorio.MatriculaRepository;
+import com.openaula.repositorio.PagoRepository;
 import com.openaula.repositorio.UsuarioRepository;
 import com.openaula.seguridad.UsuarioAutenticado;
 import java.util.HashMap;
@@ -35,10 +37,11 @@ public class MatriculaService {
     private final ControlAcceso acceso;
     private final CertificadoService certificados;
     private final NotificacionService avisos;
+    private final PagoRepository pagos;
 
     public MatriculaService(MatriculaRepository matriculas, LeccionRepository lecciones, UsuarioRepository usuarios,
                             CursoService cursos, ControlAcceso acceso, CertificadoService certificados,
-                            NotificacionService avisos) {
+                            NotificacionService avisos, PagoRepository pagos) {
         this.matriculas = matriculas;
         this.lecciones = lecciones;
         this.usuarios = usuarios;
@@ -46,6 +49,7 @@ public class MatriculaService {
         this.acceso = acceso;
         this.certificados = certificados;
         this.avisos = avisos;
+        this.pagos = pagos;
     }
 
     /** El propio estudiante se inscribe en un curso publicado. */
@@ -58,7 +62,18 @@ public class MatriculaService {
             throw new ReglaNegocioException("Eres instructor de este curso");
         }
         exigirVigente(curso);
+        if (curso.esDePago() && !pagos.existsByCursoIdAndEstudianteIdAndEstado(cursoId, u.id(), Pago.Estado.APROBADO)) {
+            throw new ReglaNegocioException("Este curso es de pago: cómpralo para matricularte");
+        }
         return respuesta(inscribir(curso, usuarios.getReferenceById(u.id())));
+    }
+
+    /** Un pago aprobado matricula al estudiante; si ya lo estaba, no cambia nada. */
+    void inscribirPorPago(Curso curso, Usuario estudiante) {
+        Matricula m = matriculas.findByCursoIdAndEstudianteId(curso.getId(), estudiante.getId()).orElse(null);
+        if (m == null || m.getEstado() == Matricula.Estado.ANULADA) {
+            inscribir(curso, estudiante);
+        }
     }
 
     /** El administrador matricula a una persona por su correo. */

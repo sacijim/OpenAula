@@ -6,7 +6,7 @@ import { IconoCerrar, IconoEstrella, IconoReloj, IconoUsuarios } from '../compon
 import { PortadaCurso } from '../componentes/Portada';
 import { EscenaBuho } from '../componentes/Mascota';
 import { Trayecto, colorLinea } from '../componentes/Trayecto';
-import { NIVELES, duracion, fechaCorta, portadaDe } from '../utilidades';
+import { NIVELES, duracion, esDePago, fechaCorta, portadaDe, precioTexto } from '../utilidades';
 
 /** Etiquetas del curso; si se pasa `onElegir`, cada una sirve como filtro. */
 export function Etiquetas({ lista, onElegir }) {
@@ -28,6 +28,7 @@ export function TarjetaCurso({ curso, pie, destino, onEtiqueta, conLinea = true 
       <div className="curso-portada">
         {imagen ? <img src={imagen} alt="" /> : <PortadaCurso curso={curso} />}
         {curso.destacado && <span className="insignia destacado"><IconoEstrella width={12} fill="currentColor" />Destacado</span>}
+        <span className={`insignia precio ${esDePago(curso) ? 'de-pago' : ''}`}>{precioTexto(curso.precio)}</span>
       </div>
       <div className="curso-cuerpo">
         <span className="curso-categoria" style={{ color: colorLinea(curso.categoriaId) }}>{curso.categoria}</span>

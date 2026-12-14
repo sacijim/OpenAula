@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 @Table(name = "notificaciones")
 public class Notificacion {
 
-    public enum Tipo { ANUNCIO, CALIFICACION, MATRICULA, REVISION, PUBLICACION, CERTIFICADO, ASIGNACION, POR_CALIFICAR }
+    public enum Tipo { ANUNCIO, CALIFICACION, MATRICULA, REVISION, PUBLICACION, CERTIFICADO, ASIGNACION, POR_CALIFICAR, PAGO }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

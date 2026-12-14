@@ -11,6 +11,8 @@ import { urlSegura } from '../utilidades';
  *   - viñeta          1. paso numerado
  *   **negrita**       *cursiva*           `código`        [texto](https://enlace)
  *   Varias líneas seguidas que son solo `código` forman un bloque de código (`` deja una línea vacía).
+ *   Entre una línea ``` y la siguiente ``` el texto se muestra tal cual, como bloque de código.
+ *   ![descripción](/img-cursos/…) muestra una imagen del propio sitio (solo de esa carpeta).
  */
 
 const EN_LINEA = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;
@@ -38,10 +40,21 @@ function bloques(texto) {
   const resultado = [];
   let actual = null;
   const cerrar = () => { if (actual) resultado.push(actual); actual = null; };
+  let cerco = null;
   for (const linea of texto.replace(/\r/g, '').split('\n')) {
     const t = linea.trimEnd();
     let m;
+    // Bloque cercado con ```: cada línea se guarda tal cual, incluso vacía o con comillas invertidas.
+    if (t.trim() === '```') {
+      if (cerco) { resultado.push(cerco); cerco = null; } else { cerrar(); cerco = { tipo: 'codigo', lineas: [], cercado: true }; }
+      continue;
+    }
+    if (cerco) { cerco.lineas.push(linea); continue; }
     if (!t.trim()) { cerrar(); continue; }
+    // Imagen: solo archivos del propio sitio en /img-cursos/, nunca direcciones externas.
+    if ((m = /^!\[([^\]]*)\]\((\/img-cursos\/[\w\-./]+\.(?:png|jpg|webp))\)$/.exec(t.trim())) && !m[2].includes('..')) {
+      cerrar(); resultado.push({ tipo: 'imagen', lineas: [m[1], m[2]] }); continue;
+    }
     if ((m = /^(#{1,2})\s+(.*)$/.exec(t))) { cerrar(); resultado.push({ tipo: m[1].length === 1 ? 'h3' : 'h4', lineas: [m[2]] }); continue; }
     if ((m = /^\s*[-*]\s+(.*)$/.exec(t))) { if (actual?.tipo !== 'ul') { cerrar(); actual = { tipo: 'ul', lineas: [] }; } actual.lineas.push(m[1]); continue; }
     if ((m = /^\s*\d+[.)]\s+(.*)$/.exec(t))) { if (actual?.tipo !== 'ol') { cerrar(); actual = { tipo: 'ol', lineas: [] }; } actual.lineas.push(m[1]); continue; }
@@ -51,6 +64,7 @@ function bloques(texto) {
     actual.lineas.push(t);
   }
   cerrar();
+  if (cerco) resultado.push(cerco);
   return resultado;
 }
 
@@ -88,8 +102,14 @@ export function TextoConFormato({ texto, className = '' }) {
           case 'ul': return <ul key={i}>{b.lineas.map((l, j) => <li key={j}>{enLinea(l, `${i}-${j}`)}</li>)}</ul>;
           case 'ol': return <ol key={i}>{b.lineas.map((l, j) => <li key={j}>{enLinea(l, `${i}-${j}`)}</li>)}</ol>;
           case 'cita': return <blockquote key={i}>{conSaltos(b.lineas)}</blockquote>;
+          case 'imagen': return (
+            <figure key={i} className="formato-imagen">
+              <img src={b.lineas[1]} alt={b.lineas[0]} loading="lazy" />
+              {b.lineas[0] && <figcaption>{b.lineas[0]}</figcaption>}
+            </figure>
+          );
           // Una sola línea de código queda en su párrafo; dos o más forman un bloque.
-          case 'codigo': return b.lineas.length > 1
+          case 'codigo': return b.lineas.length > 1 || b.cercado
             ? <BloqueCodigo key={i} codigo={b.lineas.join('\n')} />
             : <p key={i}><code>{b.lineas[0]}</code></p>;
           default: return <p key={i}>{conSaltos(b.lineas)}</p>;

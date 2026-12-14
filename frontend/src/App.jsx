@@ -25,6 +25,8 @@ import Certificados from './paginas/Certificados';
 import MisCertificados from './paginas/MisCertificados';
 import Verificar from './paginas/Verificar';
 import CursoPublico from './paginas/CursoPublico';
+import PagoResultado from './paginas/PagoResultado';
+import Pagos from './paginas/Pagos';
 
 const GESTION_CURSOS = ['CURSOS_CREAR', 'CURSOS_PUBLICAR'];
 
@@ -73,6 +75,8 @@ export default function App() {
               <Route path="/evaluaciones/:id" element={<RutaProtegida permisos={['EVALUACIONES_GESTIONAR']}><EvaluacionEditor /></RutaProtegida>} />
               <Route path="/categorias" element={<RutaProtegida permisos={['CONFIGURACION_GESTIONAR']}><Categorias /></RutaProtegida>} />
               <Route path="/matriculas" element={<RutaProtegida permisos={['MATRICULAS_GESTIONAR']}><Matriculas /></RutaProtegida>} />
+              <Route path="/pagos" element={<RutaProtegida permisos={['MATRICULAS_GESTIONAR']}><Pagos /></RutaProtegida>} />
+              <Route path="/pago/resultado" element={<RutaProtegida rol="ESTUDIANTE"><PagoResultado /></RutaProtegida>} />
               <Route path="/certificados" element={<RutaProtegida permisos={['CERTIFICADOS_GESTIONAR']}><Certificados /></RutaProtegida>} />
               <Route path="/catalogo" element={<Catalogo />} />
               <Route path="/catalogo/:id" element={<CursoDetalle />} />

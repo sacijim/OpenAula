@@ -1,0 +1,6 @@
+Promedio: 15.5
+19 -> Excelente
+15 -> Bueno
+11 -> Aprobado
+8 -> Desaprobado
+1x3=3 2x3=6 3x3=9 4x3=12 5x3=15

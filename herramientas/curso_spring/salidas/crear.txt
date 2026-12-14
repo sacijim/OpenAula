@@ -1,0 +1,11 @@
+$ curl -u admin:clave-del-curso -H "Content-Type: application/json" -d @/tmp/libro_nuevo.json http://localhost:8081/api/libros
+HTTP/1.1 201 
+{
+  "id": 6,
+  "titulo": "Rayuela",
+  "isbn": "9788437604572",
+  "anio": 1963,
+  "ejemplares": 2,
+  "autor": "Jorge Luis Borges"
+}
+

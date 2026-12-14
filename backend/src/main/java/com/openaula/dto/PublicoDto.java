@@ -2,6 +2,7 @@ package com.openaula.dto;
 
 import com.openaula.modelo.Leccion;
 import com.openaula.modelo.Seccion;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Stream;
@@ -32,7 +33,7 @@ public final class PublicoDto {
                                String idioma, boolean destacado, Long categoriaId, String categoria,
                                List<String> instructores, long lecciones, long matriculas,
                                List<String> etiquetas, LocalDate disponibleHasta, boolean portadaSubida,
-                               List<SeccionPublica> temario) {
+                               List<SeccionPublica> temario, BigDecimal precio) {
 
         public static CursoPublico de(CursoDto.Respuesta r, List<SeccionPublica> temario) {
             List<String> instructores = Stream.concat(Stream.of(r.instructor()),
@@ -40,7 +41,7 @@ public final class PublicoDto {
             return new CursoPublico(r.id(), r.titulo(), r.descripcion(), r.objetivos(), r.requisitos(),
                     r.publicoObjetivo(), r.nivel(), r.duracionMin(), r.imagenUrl(), r.idioma(), r.destacado(),
                     r.categoriaId(), r.categoria(), instructores, r.lecciones(), r.matriculas(), r.etiquetas(),
-                    r.disponibleHasta(), r.portadaSubida(), temario);
+                    r.disponibleHasta(), r.portadaSubida(), temario, r.precio());
         }
     }
 }
