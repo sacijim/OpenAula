@@ -1,0 +1,11 @@
+100 / 42 = 2
+  (revisado: 42)
+"doce" no es un número entero
+  (revisado: doce)
+No se puede dividir entre cero
+  (revisado: 0)
+Edad: veinte
+Escribe solo números.
+Edad: 20
+Edad registrada: 20
+Error: la nota 25 está fuera del rango 0 a 20

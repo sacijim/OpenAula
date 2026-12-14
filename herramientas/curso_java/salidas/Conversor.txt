@@ -1,0 +1,14 @@
+1. °C a °F   2. km a millas   0. Salir
+Opción: 1
+Grados Celsius: 36.5
+36.5 °C = 97.7 °F
+1. °C a °F   2. km a millas   0. Salir
+Opción: 2
+Kilómetros: 42.195
+42.195 km = 26.22 millas
+1. °C a °F   2. km a millas   0. Salir
+Opción: 5
+Opción no válida.
+1. °C a °F   2. km a millas   0. Salir
+Opción: 0
+Fin.

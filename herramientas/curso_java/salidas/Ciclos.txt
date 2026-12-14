@@ -1,0 +1,10 @@
+Ahorro de 120 en 4 semanas
+7 x 1 = 7
+7 x 2 = 14
+7 x 3 = 21
+7 x 4 = 28
+7 x 5 = 35
+Suma del 1 al 100: 5050
+Cuenta regresiva: 10
+Cuenta regresiva: 6
+Cuenta regresiva: 2

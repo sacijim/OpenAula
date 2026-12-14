@@ -1,0 +1,10 @@
+Longitud: 21
+Mayúsculas: PROGRAMACIÓN CON JAVA
+Primera letra: P
+Desde la posición 17: Java
+¿Contiene "Java"? true
+Posición de "con": 13
+Reemplazar: Programación con Python
+¿Dijo que sí? true
+Sigue igual: hola
+Ahora sí: HOLA

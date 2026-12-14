@@ -1,0 +1,3 @@
+Edad: 70
+Día (1 = lunes ... 7 = domingo): 3
+Precio: 7.0 (tarifa reducida por edad + 30 % de descuento por miércoles)

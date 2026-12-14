@@ -1,0 +1,7 @@
+1: lunes (laborable)
+2: martes (laborable)
+3: miércoles (laborable)
+4: jueves (laborable)
+5: viernes (laborable)
+6: sábado (fin de semana)
+7: domingo (fin de semana)
