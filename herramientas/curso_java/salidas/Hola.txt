@@ -1,3 +1,0 @@
-¡Hola, mundo!
-Este es mi primer programa en Java.
-print no salta de línea... ¿ves?

@@ -1,6 +1,0 @@
-[Estudiar ciclos, Resolver la práctica, Repasar métodos]
-[Leer la lección, Estudiar ciclos, Repasar métodos] (3 tareas)
-¿Falta repasar métodos? true
-Ordenados: [15, 32, 40]
-El mayor: 40
-Total: 87

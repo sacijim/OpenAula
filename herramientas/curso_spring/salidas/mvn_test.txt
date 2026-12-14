@@ -1,6 +1,0 @@
-Running com.ejemplo.biblioteca.LibroApiTest
-Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 24.43 s -- in com.ejemplo.biblioteca.LibroApiTest
-Running com.ejemplo.biblioteca.LibroServiceTest
-Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.317 s -- in com.ejemplo.biblioteca.LibroServiceTest
-Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
-BUILD SUCCESS

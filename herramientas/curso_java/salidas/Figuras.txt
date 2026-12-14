@@ -1,4 +1,0 @@
-Rectangulo: área 12.0
-Circulo: área 78.54
-Cuadrado: área 36.0
-Área total: 126.54

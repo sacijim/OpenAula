@@ -1,6 +1,0 @@
-Ana tendrá 20 años
-string number number boolean undefined object
-El curso cuesta S/ 49.90
-'5' == 5  -> true
-'5' === 5 -> false
-13 121 42 NaN

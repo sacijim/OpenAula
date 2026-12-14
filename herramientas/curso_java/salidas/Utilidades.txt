@@ -1,9 +1,0 @@
-Hola, Luis
-Promedio de 14 y 17: 15.5
-Promedio de 12, 15 y 18: 15.0
-¿8 es par? true
-Mayor entre 4 y 9: 9
-numero sigue valiendo 5
-Raíz de 2: 1.4142135623730951
-2 elevado a 10: 1024.0
-Redondear 3.6: 4

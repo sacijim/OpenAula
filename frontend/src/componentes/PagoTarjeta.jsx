@@ -30,7 +30,7 @@ export function PagoTarjeta({ curso, onCerrar, onAprobado }) {
   const pagar = async (e) => {
     e.preventDefault();
     const e2 = {};
-    if (!PERMITIDOS.has(datos.numero.replace(/ /g, ''))) e2.numero = 'Modo de prueba: usa una de las tarjetas de prueba de la lista.';
+    if (!PERMITIDOS.has(datos.numero.replace(/ /g, ''))) e2.numero = 'Número de tarjeta no válido.';
     if (!datos.titular.trim()) e2.titular = 'Escribe el nombre del titular.';
     if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(datos.vencimiento)) e2.vencimiento = 'Usa el formato MM/AA.';
     if (!/^\d{3,4}$/.test(datos.cvv)) e2.cvv = '3 o 4 dígitos.';
@@ -55,21 +55,10 @@ export function PagoTarjeta({ curso, onCerrar, onAprobado }) {
              <button type="button" className="boton boton-secundario" onClick={onCerrar}>Cancelar</button>
              <button type="submit" form="pago-tarjeta" className="boton" disabled={enviando}>{enviando ? 'Procesando…' : `Pagar ${precioTexto(curso.precio)}`}</button>
            </>}>
-      <p className="aviso-prueba"><strong>Modo de prueba:</strong> es una simulación, no se cobra dinero. Solo se aceptan estas tarjetas de prueba (cualquier titular, una fecha futura y cualquier código de 3 dígitos):</p>
-      <ul className="tarjetas-prueba">
-        {TARJETAS_PRUEBA.map((t) => (
-          <li key={t.numero}>
-            <button type="button" className="boton-texto" onClick={() => cambiar('numero', t.numero)} title="Usar esta tarjeta">
-              <code>{t.numero}</code>
-            </button>
-            <span>{t.marca} · {t.resultado}</span>
-          </li>
-        ))}
-      </ul>
       {/* autoComplete="off": el navegador no debe ofrecer tarjetas reales guardadas en este formulario de prueba. */}
       <form id="pago-tarjeta" onSubmit={pagar} autoComplete="off" noValidate>
-        <Campo etiqueta="Número de tarjeta de prueba" error={errores.numero}>
-          <input type="text" inputMode="numeric" autoComplete="off" value={datos.numero} placeholder="4111 1111 1111 1111"
+        <Campo etiqueta="Número de tarjeta" error={errores.numero}>
+          <input type="text" inputMode="numeric" autoComplete="off" value={datos.numero} placeholder="0000 0000 0000 0000"
                  onChange={(e) => cambiar('numero', agrupar(e.target.value))} />
         </Campo>
         <Campo etiqueta="Titular" error={errores.titular}>

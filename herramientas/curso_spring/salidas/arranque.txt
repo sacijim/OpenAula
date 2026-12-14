@@ -1,2 +1,0 @@
-INFO 33168 [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
-INFO 33168 [           main] c.e.biblioteca.BibliotecaApplication     : Started BibliotecaApplication in 18.161 seconds (process running for 18.86)

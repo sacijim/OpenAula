@@ -1,6 +1,0 @@
-Ana aprobó: true
-Luis aprobó: false
-Luis ahora tiene 13
-Luis sigue con 13
-Estudiante[Ana, nota 17]
-Estudiantes creados: 2

@@ -1,9 +1,0 @@
-Primera nota: 14
-Última nota: 11
-Cantidad: 5
-Promedio: 13.6
-Nota más alta: 18
-Aprobados: 4
-La nota 16 está en la posición 3
-Ordenadas: [9, 11, 14, 16, 18]
-Precios: [0.0, 4.5, 0.0]

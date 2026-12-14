@@ -1,3 +1,0 @@
-Nota (0 a 20): 9
-Desaprobado: faltan 2 puntos
-El estudiante no aprobó.

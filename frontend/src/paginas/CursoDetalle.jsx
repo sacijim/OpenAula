@@ -82,7 +82,7 @@ export default function CursoDetalle() {
                     </button>
                     <span className="pequeno tenue ficha-nota">
                       {pagos.datos?.activos === false ? 'Los pagos todavía no están disponibles.'
-                        : simulacion ? 'Modo de prueba: pagas con una tarjeta de prueba, sin dinero real.'
+                        : simulacion ? 'Pagas con tarjeta y accedes de inmediato al curso.'
                         : 'Pagas de forma segura en Mercado Pago y vuelves aquí con acceso al curso.'}
                     </span>
                   </>

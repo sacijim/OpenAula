@@ -1,2 +1,0 @@
-ERROR 1452 (23000) at line 3: Cannot add or update a child row: a foreign key constraint fails (`biblioteca`.`libros`, CONSTRAINT `fk_libros_autor` FOREIGN KEY (`autor_id`) REFERENCES `autores` (`id`))
-ERROR 3819 (HY000) at line 6: Check constraint 'ck_libros_paginas' is violated.

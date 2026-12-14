@@ -5,15 +5,25 @@ certs/
 # Compilados
 backend/target/
 backend/uploads/
-semana11-poo/target/
+uploads/
 frontend/node_modules/
 frontend/dist/
 
-# IDE
+# IDE y asistentes
 .idea/
 nbproject/private/
 *.iml
 .vscode/
+.claude/
 
 # Token de Cloudflare para los certificados (solo vive en el servidor)
 cloudflare.ini
+
+# Entregables, recursos académicos y herramientas locales (no se suben a GitHub)
+ENTREGABLES/
+RECURSOS/
+Claude outputs/
+herramientas/
+semana11-poo/
+CLAUDE.md
+PROMPT_COMPANERO.md

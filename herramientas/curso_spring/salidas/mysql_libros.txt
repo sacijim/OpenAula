@@ -1,9 +1,0 @@
-+----+------------------------------------+------+--------------------------+
-| id | titulo                             | anio | autor                    |
-+----+------------------------------------+------+--------------------------+
-|  1 | Cien años de soledad               | 1967 | Gabriel García Márquez   |
-|  2 | El amor en los tiempos del cólera  | 1985 | Gabriel García Márquez   |
-|  3 | La casa de los espíritus           | 1982 | Isabel Allende           |
-|  4 | Ficciones                          | 1944 | Jorge Luis Borges        |
-|  6 | Rayuela                            | 1963 | Jorge Luis Borges        |
-+----+------------------------------------+------+--------------------------+

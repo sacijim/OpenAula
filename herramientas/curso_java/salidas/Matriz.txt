@@ -1,3 +1,0 @@
-Ana: 12 15 14 18  -> promedio 14.75
-Luis: 9 11 10 13  -> promedio 10.75
-Rosa: 17 19 16 20  -> promedio 18.0

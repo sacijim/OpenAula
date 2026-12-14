@@ -1,5 +1,0 @@
-Ana tiene 19 años y mide 1.68 m.
-¿Matriculada? true. Inicial: A
-El próximo año tendrá 20
-Precio con impuesto: 59.0
-Mayor int posible: 2147483647

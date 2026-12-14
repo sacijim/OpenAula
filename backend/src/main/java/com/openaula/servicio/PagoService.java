@@ -119,7 +119,7 @@ public class PagoService {
         String numero = t.numero().replace(" ", "");
         String[] tarjeta = TARJETAS_PRUEBA.get(numero);
         if (tarjeta == null) {
-            throw new ReglaNegocioException("Modo de prueba: solo se aceptan las tarjetas de prueba que muestra la plataforma");
+            throw new ReglaNegocioException("Número de tarjeta no válido");
         }
         java.time.YearMonth vence;
         try {
